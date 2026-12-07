@@ -1,6 +1,6 @@
-# Contributing to GreenWaveCoin
+# Contributing to FolkCompute
 
-Thank you for your interest in contributing to GreenWaveCoin. This project is fully open source and community contributions are welcome across all areas — the worker client, coordinator server, smart contracts, and this landing site.
+Thank you for your interest in contributing to FolkCompute. The landing site is open source. FolkCompute (FLKC) is under development: a fair-launch token with zero premine that is never sold and is only earned for verified useful compute. Do not add price tickers, earnings calculators, token-sale pages, or get-in-early copy.
 
 ---
 
@@ -47,7 +47,7 @@ There are many ways to contribute beyond writing code:
 ### Landing Site (this repository)
 
 ```bash
-# Clone the repository
+# Clone the repository. This remote is still the legacy GreenWaveCoin name.
 git clone https://github.com/xDejaVu89/greenwavecoin.git
 cd greenwavecoin
 
@@ -62,7 +62,7 @@ The site will be available at `http://localhost:3000`.
 
 ### Environment Variables
 
-Copy `.env.example` to `.env` and fill in the required values. The coordinator URL defaults to the public testnet coordinator — you do not need to run your own coordinator for frontend development.
+Set `COORDINATOR_URL` for the server refresh job and `VITE_COORDINATOR_URL` for the browser. If unset, those reads use the legacy GreenWaveCoin API. There is no earnings calculator to configure.
 
 ### Running Tests
 
@@ -138,7 +138,7 @@ For large features (new pages, protocol changes, new reward mechanisms), it is w
 
 ## Smart Contract Contributions
 
-The GWC token and escrow contracts are deployed on Polygon Amoy Testnet and verified on Polygonscan. Any proposed changes to the smart contracts must:
+Legacy GreenWaveCoin contracts are listed in `shared/legacy.ts` and are being retired. They are not FLKC. Any proposed changes to contracts must:
 
 1. Be accompanied by a full test suite using Hardhat or Foundry.
 2. Include a security analysis explaining potential attack vectors and mitigations.

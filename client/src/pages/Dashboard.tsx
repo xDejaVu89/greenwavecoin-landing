@@ -1,5 +1,6 @@
 /**
- * GreenWaveCoin — Worker Dashboard
+ * FolkCompute — account dashboard.
+ * Network figures shown here are from the legacy GreenWaveCoin coordinator.
  * Protected page: requires login. Shows worker stats, wallet linkage, and leaderboard rank.
  */
 
@@ -137,7 +138,7 @@ export default function Dashboard() {
           <h1 className="text-3xl font-bold mb-1" style={{ fontFamily: "Syne, sans-serif" }}>
             Welcome back, <span style={{ background: "linear-gradient(135deg, #06b6d4, #10b981)", WebkitBackgroundClip: "text", WebkitTextFillColor: "transparent" }}>{user?.name?.split(" ")[0] || "Worker"}</span>
           </h1>
-          <p className="text-sm" style={{ color: "#64748b" }}>Your contribution to the GreenWaveCoin research network</p>
+          <p className="text-sm" style={{ color: "#64748b" }}>FolkCompute is under development. Figures below, if any, are from the retiring GreenWaveCoin coordinator.</p>
         </div>
 
         {/* ── Network Stats ── */}
@@ -184,7 +185,7 @@ export default function Dashboard() {
                     </div>
                     <div className="px-3 pb-3">
                       <a
-                        href={`https://twitter.com/intent/tweet?text=${encodeURIComponent(`I'm rank #${myRank.rank} on the GreenWaveCoin network with ${myRank.validTasks.toLocaleString()} tasks completed! 🌊⚡\n\nContributing idle CPU power to advance AI research — and earning GWC tokens for it.\n\nJoin the network: ${window.location.origin}\n\n#GreenWaveCoin #GWC #DeFi #AI`)}`}
+                        href={`https://twitter.com/intent/tweet?text=${encodeURIComponent(`FolkCompute (FLKC) is under development: verified useful compute on ordinary computers, never sold, zero premine. ${window.location.origin}`)}`}
                         target="_blank"
                         rel="noopener noreferrer"
                       >
@@ -308,9 +309,9 @@ export default function Dashboard() {
         {/* ── Quick Links ── */}
         <div className="mt-8 grid grid-cols-1 sm:grid-cols-3 gap-4">
           {[
-            { icon: <Github size={16} />, label: "Source Code", href: "https://github.com/xDejaVu89/greenwavecoin", desc: "View the open-source codebase" },
-            { icon: <ExternalLink size={16} />, label: "Polygonscan", href: "https://polygonscan.com/address/0x7709cD433dCCf28467d2c9084f4d4db89f3E87B2", desc: "Verify the smart contract" },
-            { icon: <Cpu size={16} />, label: "Download Worker", href: "/#run-worker", desc: "Get the latest worker client" },
+            { icon: <Github size={16} />, label: "Previous code", href: "https://github.com/xDejaVu89/greenwavecoin", desc: "Legacy GreenWaveCoin repository" },
+            { icon: <ExternalLink size={16} />, label: "Legacy token", href: "https://polygonscan.com/address/0x7709cD433dCCf28467d2c9084f4d4db89f3E87B2", desc: "Retiring GreenWaveCoin contract" },
+            { icon: <Cpu size={16} />, label: "Project status", href: "/", desc: "FolkCompute is under development" },
           ].map(l => (
             <a key={l.label} href={l.href} target={l.href.startsWith("http") ? "_blank" : undefined} rel="noopener noreferrer"
               className="flex items-center gap-3 p-4 rounded-xl hover:border-[rgba(6,182,212,0.4)] transition-colors"

@@ -41,13 +41,13 @@ describe("Referral System", () => {
   describe("Referral URL format", () => {
     it("referral link format is correct", () => {
       const code = "ABC12345";
-      const origin = "https://greenwavecoin.com";
+      const origin = "https://folkcompute.com";
       const link = `${origin}/?ref=${code}`;
-      expect(link).toBe("https://greenwavecoin.com/?ref=ABC12345");
+      expect(link).toBe("https://folkcompute.com/?ref=ABC12345");
     });
 
     it("URL param ref is properly read", () => {
-      const url = new URL("https://greenwavecoin.com/?ref=ABC12345");
+      const url = new URL("https://folkcompute.com/?ref=ABC12345");
       const ref = url.searchParams.get("ref");
       expect(ref).toBe("ABC12345");
     });

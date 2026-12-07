@@ -1,5 +1,5 @@
 /**
- * GreenWaveCoin — Blog / Updates Feed
+ * FolkCompute notes.
  */
 
 import { useState } from "react";
@@ -70,7 +70,7 @@ export default function Blog() {
         <div className="mb-10">
           <Badge className="mb-4" style={{ background: "rgba(6,182,212,0.1)", color: "#06b6d4", border: "1px solid rgba(6,182,212,0.3)" }}>Network Updates</Badge>
           <h1 className="text-4xl font-bold mb-3" style={{ fontFamily: "Syne, sans-serif" }}>
-            GreenWaveCoin{" "}
+            FolkCompute{" "}
             <span style={{ background: "linear-gradient(135deg, #06b6d4, #10b981)", WebkitBackgroundClip: "text", WebkitTextFillColor: "transparent" }}>Blog</span>
           </h1>
           <p style={{ color: "#64748b" }}>Development updates, network milestones, and research findings.</p>

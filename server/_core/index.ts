@@ -9,18 +9,22 @@ import { appRouter } from "../routers";
 import { createContext } from "./context";
 import { serveStatic, setupVite } from "./vite";
 import { setCacheEntry } from "../db";
+import { ENV } from "./env";
+import { resolveCoordinatorUrl } from "@shared/legacy";
 
-const COORDINATOR_URL = "https://206.81.5.13.nip.io";
 const REFRESH_INTERVAL_MS = 5 * 60 * 1000; // 5 minutes
 
+const coordinator = resolveCoordinatorUrl(ENV.coordinatorUrl);
+
 async function refreshCoordinatorCache() {
+  const base = coordinator.url;
   const endpoints = [
     { key: "coordinator:status", path: "/api/ai/stats" },
     { key: "coordinator:leaderboard", path: "/api/ai/leaderboard" },
   ];
   for (const { key, path } of endpoints) {
     try {
-      const res = await fetch(`${COORDINATOR_URL}${path}`, { signal: AbortSignal.timeout(10_000) });
+      const res = await fetch(`${base}${path}`, { signal: AbortSignal.timeout(10_000) });
       if (res.ok) {
         const data = await res.json();
         await setCacheEntry(key, JSON.stringify(data));
@@ -33,6 +37,11 @@ async function refreshCoordinatorCache() {
 }
 
 function startCoordinatorRefreshJob() {
+  if (coordinator.legacy) {
+    console.warn(
+      "[Cache] COORDINATOR_URL is unset; using the legacy GreenWaveCoin coordinator. Set COORDINATOR_URL to point this job at the FolkCompute coordinator."
+    );
+  }
   // Run immediately on startup, then every 5 minutes
   refreshCoordinatorCache().catch(() => {});
   setInterval(() => refreshCoordinatorCache().catch(() => {}), REFRESH_INTERVAL_MS);

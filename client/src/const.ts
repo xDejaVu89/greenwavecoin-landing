@@ -7,7 +7,10 @@ export const getLoginUrl = () => {
   const redirectUri = `${window.location.origin}/api/oauth/callback`;
   const state = btoa(redirectUri);
 
-  const url = new URL(`${oauthPortalUrl}/app-auth`);
+  // Landing pages render without OAuth configured. An unset portal must not throw.
+  if (!oauthPortalUrl) return "";
+
+  const url = new URL(`${oauthPortalUrl.replace(/\/$/, "")}/app-auth`);
   url.searchParams.set("appId", appId);
   url.searchParams.set("redirectUri", redirectUri);
   url.searchParams.set("state", state);
