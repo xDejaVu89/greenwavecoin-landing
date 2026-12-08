@@ -1,5 +1,5 @@
 /**
- * GreenWaveCoin — Individual Blog Post
+ * FolkCompute note.
  */
 
 import { trpc } from "@/lib/trpc";
@@ -29,7 +29,7 @@ export default function BlogPost() {
             <div className="w-7 h-7 rounded-lg flex items-center justify-center" style={{ background: "linear-gradient(135deg, #06b6d4, #10b981)" }}>
               <Zap size={14} className="text-white" />
             </div>
-            <span className="font-bold text-sm" style={{ fontFamily: "Syne, sans-serif" }}>GreenWaveCoin</span>
+            <span className="font-bold text-sm" style={{ fontFamily: "Syne, sans-serif" }}>FolkCompute</span>
           </div>
         </div>
       </nav>

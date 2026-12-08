@@ -26,14 +26,15 @@ export type User = typeof users.$inferSelect;
 export type InsertUser = typeof users.$inferInsert;
 
 /**
- * Wallet waitlist — early supporters register before mainnet launch.
+ * Plain updates signup. A wallet is optional and is not a referral key.
+ * referralCode / referredBy remain in the table so older rows still load; new signups leave them null.
  */
 export const waitlist = mysqlTable("waitlist", {
   id: int("id").autoincrement().primaryKey(),
-  walletAddress: varchar("walletAddress", { length: 64 }).notNull().unique(),
+  walletAddress: varchar("walletAddress", { length: 64 }).unique(),
   email: varchar("email", { length: 320 }),
-  referralCode: varchar("referralCode", { length: 12 }).unique(), // own shareable code
-  referredBy: varchar("referredBy", { length: 12 }), // code of the person who referred this user
+  referralCode: varchar("referralCode", { length: 12 }).unique(),
+  referredBy: varchar("referredBy", { length: 12 }),
   createdAt: timestamp("createdAt").defaultNow().notNull(),
 });
 

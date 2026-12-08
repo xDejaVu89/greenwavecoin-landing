@@ -1,11 +1,11 @@
 /**
- * GreenWaveCoin — Privacy Policy Page
+ * FolkCompute — Privacy Policy Page
  * Design: Deep Space / Cosmic Research
  */
 
 import { Zap, Github } from "lucide-react";
 
-const LAST_UPDATED = "June 12, 2026";
+const LAST_UPDATED = "December 7, 2026";
 
 export default function PrivacyPolicy() {
   return (
@@ -17,7 +17,7 @@ export default function PrivacyPolicy() {
           <div className="w-7 h-7 rounded-lg flex items-center justify-center" style={{ background: "linear-gradient(135deg, #06b6d4, #10b981)" }}>
             <Zap size={14} className="text-white" />
           </div>
-          GreenWaveCoin
+          FolkCompute
         </a>
         <a href="/" className="text-sm hover:text-[#06b6d4] transition-colors" style={{ color: "#64748b" }}>
           ← Back to Home
@@ -42,30 +42,30 @@ export default function PrivacyPolicy() {
           {/* Introduction */}
           <Section title="1. Introduction">
             <p>
-              GreenWaveCoin ("we", "us", or "our") operates the website at{" "}
-              <a href="https://greenwavecoin.com" className="hover:underline" style={{ color: "#06b6d4" }}>greenwavecoin.com</a>{" "}
-              and the GreenWaveCoin Worker desktop application (collectively, the "Service"). This Privacy Policy explains what information we collect, how we use it, and your rights regarding that information.
+              FolkCompute ("we", "us", or "our") operates the website at{" "}
+              <a href="https://folkcompute.com" className="hover:underline" style={{ color: "#06b6d4" }}>folkcompute.com</a>{" "}
+              (the "Service"). FolkCompute is under development and does not currently ship a desktop client. This Privacy Policy explains what information we collect, how we use it, and your rights regarding that information.
             </p>
             <p>
-              GreenWaveCoin is a decentralized, open-source project. We are committed to collecting only the minimum data necessary to operate the network and will never sell your personal information to third parties.
+              FolkCompute is a decentralized, open-source project. We are committed to collecting only the minimum data necessary to operate the network and will never sell your personal information to third parties.
             </p>
           </Section>
 
           {/* Information We Collect */}
           <Section title="2. Information We Collect">
             <SubSection title="2.1 Worker Client (Desktop Application)">
-              <p>When you run the GreenWaveCoin Worker on your computer, the following data is transmitted to our coordinator server:</p>
+              <p>If a FolkCompute client is released and you choose to run it, the following data is planned to be sent to a coordinator:</p>
               <ul>
-                <li><strong>Wallet address</strong> — your Polygon-compatible wallet address, used solely to attribute completed compute tasks and distribute GWC token rewards.</li>
+                <li><strong>Wallet address</strong> — a wallet address you choose to store, used to attribute verified compute if a FolkCompute client is released. FolkCompute is under development and does not distribute tokens today. Any legacy GreenWaveCoin reward lookup uses the previous contracts, which are being retired.</li>
                 <li><strong>Hardware identifiers</strong> — a pseudonymous worker ID derived from your machine to track task assignment and completion. This ID does not contain personally identifiable information.</li>
                 <li><strong>Task results</strong> — the output of neural architecture search (NAS) computations performed by your CPU. These are scientific data, not personal data.</li>
-                <li><strong>Performance metrics</strong> — CPU utilisation, tasks completed, and uptime, used to calculate reward amounts and display leaderboard statistics.</li>
+                <li><strong>Performance metrics</strong> — CPU utilisation, tasks completed, and uptime, used to check that the work happened. They are not used to quote a payment or a rank prize.</li>
               </ul>
               <p>The Worker does <strong>not</strong> collect, transmit, or store: browsing history, files on your computer, keystrokes, screenshots, microphone or camera data, or any other personal information beyond what is listed above.</p>
             </SubSection>
 
             <SubSection title="2.2 Website">
-              <p>When you visit greenwavecoin.com, we may collect:</p>
+              <p>When you visit folkcompute.com, we may collect:</p>
               <ul>
                 <li><strong>Analytics data</strong> — page views, referrer URLs, browser type, and approximate geographic region (country level), collected via privacy-respecting analytics. No cookies are set for tracking purposes.</li>
                 <li><strong>Waitlist submissions</strong> — if you submit your email address to join the waitlist, we store that address to send you project updates. You may unsubscribe at any time.</li>
@@ -85,13 +85,13 @@ export default function PrivacyPolicy() {
           <Section title="3. How We Use Your Information">
             <p>We use the information collected for the following purposes:</p>
             <ul>
-              <li><strong>Reward distribution</strong> — to calculate and distribute GWC token rewards to workers based on completed tasks.</li>
+              <li><strong>Future reward records</strong> — if FLKC issuance is enabled, to record verified useful compute. FLKC is never sold. No price is calculated from this data.</li>
               <li><strong>Network operations</strong> — to assign tasks, monitor coordinator health, and maintain the integrity of the distributed compute network.</li>
               <li><strong>Leaderboard and statistics</strong> — to display anonymised or pseudonymous network statistics on the website dashboard.</li>
               <li><strong>Communication</strong> — to send project updates to waitlist subscribers who have opted in.</li>
               <li><strong>Security</strong> — to detect and prevent abuse, Sybil attacks, or fraudulent task submissions.</li>
             </ul>
-            <p>We do <strong>not</strong> use your information for advertising, profiling, or any purpose unrelated to operating the GreenWaveCoin network.</p>
+            <p>We do <strong>not</strong> use your information for advertising, profiling, or any purpose unrelated to operating the FolkCompute network.</p>
           </Section>
 
           {/* Data Sharing */}
@@ -99,7 +99,7 @@ export default function PrivacyPolicy() {
             <p>We do not sell, rent, or trade your personal information. We may share information only in the following limited circumstances:</p>
             <ul>
               <li><strong>Public blockchain</strong> — wallet addresses and transaction data are inherently public on Polygon Mainnet.</li>
-              <li><strong>Open-source transparency</strong> — aggregated, non-personal network statistics (total tasks, active workers, GWC distributed) are published publicly as part of our open-source ethos.</li>
+              <li><strong>Open-source transparency</strong> — aggregated, non-personal statistics may be published. Legacy GreenWaveCoin coordinator counts, when shown, are labeled as the previous project.</li>
               <li><strong>Legal requirements</strong> — if required by applicable law, regulation, or valid legal process, we may disclose information to the extent legally compelled.</li>
               <li><strong>Infrastructure providers</strong> — we use third-party hosting and infrastructure services that process data on our behalf under appropriate data processing agreements.</li>
             </ul>
@@ -123,14 +123,14 @@ export default function PrivacyPolicy() {
             </ul>
             <p>
               To exercise any of these rights, contact us at{" "}
-              <a href="mailto:gwc@greenwavecoin.com" className="hover:underline" style={{ color: "#06b6d4" }}>gwc@greenwavecoin.com</a>.
+              <a href="mailto:hello@folkcompute.com" className="hover:underline" style={{ color: "#06b6d4" }}>hello@folkcompute.com</a>.
             </p>
           </Section>
 
           {/* Cookies */}
           <Section title="7. Cookies and Tracking">
             <p>
-              The GreenWaveCoin website does not use advertising cookies or third-party tracking pixels. We may use a minimal session cookie for authentication purposes if you log in. Our analytics are configured to respect "Do Not Track" browser signals and do not fingerprint individual users.
+              The FolkCompute website does not use advertising cookies or third-party tracking pixels. We may use a minimal session cookie for authentication purposes if you log in. Our analytics are configured to respect "Do Not Track" browser signals and do not fingerprint individual users.
             </p>
           </Section>
 
@@ -147,14 +147,14 @@ export default function PrivacyPolicy() {
               We implement reasonable technical and organisational measures to protect your information against unauthorised access, alteration, disclosure, or destruction. However, no internet transmission or electronic storage is 100% secure. You use the Service at your own risk.
             </p>
             <p>
-              The GreenWaveCoin smart contracts have not yet undergone a formal third-party security audit. Use the network with caution and only contribute idle compute resources you are comfortable sharing.
+              The FolkCompute smart contracts have not yet undergone a formal third-party security audit. Use the network with caution and only contribute idle compute resources you are comfortable sharing.
             </p>
           </Section>
 
           {/* Third-party links */}
           <Section title="10. Third-Party Links">
             <p>
-              The website may contain links to external sites (GitHub, Polygonscan, QuickSwap, etc.). This Privacy Policy does not apply to those sites. We encourage you to review the privacy policies of any third-party services you visit.
+              The website may contain links to external sites (the legacy GreenWaveCoin GitHub repository, Polygonscan, and others). This Privacy Policy does not apply to those sites. We encourage you to review the privacy policies of any third-party services you visit.
             </p>
           </Section>
 
@@ -169,10 +169,10 @@ export default function PrivacyPolicy() {
           <Section title="12. Contact Us">
             <p>If you have any questions about this Privacy Policy or our data practices, please contact us:</p>
             <div className="mt-4 p-5 rounded-xl" style={{ background: "rgba(6,182,212,0.05)", border: "1px solid rgba(6,182,212,0.15)" }}>
-              <p className="text-sm font-semibold mb-1" style={{ color: "#06b6d4" }}>GreenWaveCoin</p>
-              <p className="text-sm" style={{ color: "#94a3b8" }}>Email: <a href="mailto:gwc@greenwavecoin.com" className="hover:underline" style={{ color: "#06b6d4" }}>gwc@greenwavecoin.com</a></p>
-              <p className="text-sm mt-1" style={{ color: "#94a3b8" }}>X / Twitter: <a href="https://x.com/GreenWaveCoin" target="_blank" rel="noopener noreferrer" className="hover:underline" style={{ color: "#06b6d4" }}>@GreenWaveCoin</a></p>
-              <p className="text-sm mt-1" style={{ color: "#94a3b8" }}>GitHub: <a href="https://github.com/xDejaVu89/greenwavecoin" target="_blank" rel="noopener noreferrer" className="hover:underline" style={{ color: "#06b6d4" }}>xDejaVu89/greenwavecoin</a></p>
+              <p className="text-sm font-semibold mb-1" style={{ color: "#06b6d4" }}>FolkCompute</p>
+              <p className="text-sm" style={{ color: "#94a3b8" }}>Email: <a href="mailto:hello@folkcompute.com" className="hover:underline" style={{ color: "#06b6d4" }}>hello@folkcompute.com</a></p>
+              <p className="text-sm mt-1" style={{ color: "#94a3b8" }}>X / Twitter: <a href="https://x.com/FolkCompute" target="_blank" rel="noopener noreferrer" className="hover:underline" style={{ color: "#06b6d4" }}>@FolkCompute</a></p>
+              <p className="text-sm mt-1" style={{ color: "#94a3b8" }}>Previous code: <a href="https://github.com/xDejaVu89/greenwavecoin" target="_blank" rel="noopener noreferrer" className="hover:underline" style={{ color: "#06b6d4" }}>legacy GreenWaveCoin repository</a></p>
             </div>
           </Section>
 
@@ -182,7 +182,7 @@ export default function PrivacyPolicy() {
       {/* ── Footer ── */}
       <footer className="py-10 px-6" style={{ borderTop: "1px solid rgba(6,182,212,0.1)", background: "#020b18" }}>
         <div className="max-w-3xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-3">
-          <p className="text-xs" style={{ color: "#334155" }}>© 2026 GreenWaveCoin. Open source under MIT License.</p>
+          <p className="text-xs" style={{ color: "#334155" }}>© 2026 FolkCompute. Open source under MIT License.</p>
           <div className="flex items-center gap-4">
             <a href="/" className="text-xs hover:text-[#06b6d4] transition-colors" style={{ color: "#475569" }}>Home</a>
             <a href="/privacy" className="text-xs" style={{ color: "#06b6d4" }}>Privacy Policy</a>

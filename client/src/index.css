@@ -1,7 +1,6 @@
 /*
- * GreenWaveCoin — Deep Space / Cosmic Research Design System
- * Design Philosophy: Deep navy and teal palette evoking ocean depth and space.
- * Cyan (#06b6d4) and emerald green (#10b981) as dual accents mapping to "GreenWave".
+ * FolkCompute — deep navy design system
+ * Cyan (#06b6d4) and emerald (#10b981).
  * Typography: Syne (display) + Inter (body) + JetBrains Mono (data)
  */
 
@@ -48,12 +47,12 @@
   --color-sidebar-border: var(--sidebar-border);
   --color-sidebar-ring: var(--sidebar-ring);
 
-  /* Custom GreenWaveCoin tokens */
-  --color-gwc-cyan: #06b6d4;
-  --color-gwc-emerald: #10b981;
-  --color-gwc-navy: #020b18;
-  --color-gwc-surface: #071428;
-  --color-gwc-surface-2: #0d1f3c;
+  /* FolkCompute palette */
+  --color-brand-cyan: #06b6d4;
+  --color-brand-emerald: #10b981;
+  --color-brand-navy: #020b18;
+  --color-brand-surface: #071428;
+  --color-brand-surface-2: #0d1f3c;
   --font-display: 'Syne', sans-serif;
   --font-mono: 'JetBrains Mono', monospace;
 }
@@ -142,7 +141,7 @@
     }
   }
 
-  /* GreenWaveCoin custom utilities */
+  /* FolkCompute utilities */
   .font-display {
     font-family: 'Syne', sans-serif;
   }

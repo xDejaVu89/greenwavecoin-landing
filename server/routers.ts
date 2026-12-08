@@ -1,7 +1,9 @@
 import { TRPCError } from "@trpc/server";
 import { z } from "zod";
 import { COOKIE_NAME } from "@shared/const";
+import { optionalEthAddressSchema, ethAddressSchema } from "@shared/wallet";
 import { getSessionCookieOptions } from "./_core/cookies";
+import { ENV } from "./_core/env";
 import { notifyOwner } from "./_core/notification";
 import { sendWaitlistConfirmation } from "./email";
 import { systemRouter } from "./_core/systemRouter";
@@ -10,16 +12,14 @@ import {
   claimBadge,
   createPost,
   deletePost,
+  emailAlreadyOnWaitlist,
   getAllPosts,
   getCacheEntry,
   getPostBySlug,
   getPublishedPosts,
   getUserBadges,
   getWaitlistCount,
-  getWaitlistEntryByCode,
   getWorkerProfile,
-  generateReferralCode,
-  getReferralCount,
   joinWaitlist,
   setCacheEntry,
   updatePost,
@@ -27,7 +27,10 @@ import {
   walletAlreadyOnWaitlist,
 } from "./db";
 
-const COORDINATOR_URL = "https://api.greenwavecoin.com";
+/** Set with COORDINATOR_URL. Empty skips coordinator calls. No baked-in host. */
+function coordinatorBase(): string | null {
+  return ENV.coordinatorUrl || null;
+}
 const CACHE_TTL_MS = 5 * 60 * 1000; // 5 minutes
 
 async function fetchWithCache<T>(
@@ -72,7 +75,7 @@ export const appRouter = router({
     }),
   }),
 
-  // ── Waitlist ────────────────────────────────────────────────────────────────
+  // ── Updates signup ──────────────────────────────────────────────────────────
   waitlist: router({
     count: publicProcedure.query(async () => {
       return { count: await getWaitlistCount() };
@@ -81,72 +84,45 @@ export const appRouter = router({
     join: publicProcedure
       .input(
         z.object({
-          walletAddress: z
-            .string()
-            .min(26, "Invalid wallet address")
-            .max(64, "Invalid wallet address"),
-          email: z.string().email("Invalid email").optional().or(z.literal("")),
-          referredBy: z.string().max(12).optional(), // referral code of the person who referred this user
+          email: z.string().trim().email("Enter an email address"),
+          walletAddress: optionalEthAddressSchema,
         })
       )
       .mutation(async ({ input }) => {
-        const wallet = input.walletAddress.trim();
-        const email = input.email?.trim() || undefined;
-        const referredBy = input.referredBy?.trim().toUpperCase() || undefined;
+        const email = input.email.trim();
+        const wallet = input.walletAddress;
 
-        const exists = await walletAlreadyOnWaitlist(wallet);
-        if (exists) {
+        if (await emailAlreadyOnWaitlist(email)) {
           throw new TRPCError({
             code: "CONFLICT",
-            message: "This wallet address is already on the waitlist.",
+            message: "This email is already signed up.",
           });
         }
 
-        // Validate referral code if provided
-        let validatedReferredBy: string | undefined = undefined;
-        if (referredBy) {
-          const referrer = await getWaitlistEntryByCode(referredBy);
-          if (referrer) validatedReferredBy = referredBy;
-        }
-
-        // Generate a unique referral code for this new user
-        let referralCode = generateReferralCode();
-        // Retry up to 5 times on collision (extremely unlikely)
-        for (let i = 0; i < 5; i++) {
-          const collision = await getWaitlistEntryByCode(referralCode);
-          if (!collision) break;
-          referralCode = generateReferralCode();
+        if (wallet && (await walletAlreadyOnWaitlist(wallet))) {
+          throw new TRPCError({
+            code: "CONFLICT",
+            message: "This wallet address is already signed up.",
+          });
         }
 
         await joinWaitlist({
-          walletAddress: wallet,
-          email: email ?? null,
-          referralCode,
-          referredBy: validatedReferredBy ?? null,
+          walletAddress: wallet ?? null,
+          email,
+          referralCode: null,
+          referredBy: null,
         });
 
         const total = await getWaitlistCount();
 
-        // Notify owner
         await notifyOwner({
-          title: "New Waitlist Registration",
-          content: `Wallet: ${wallet}${email ? `\nEmail: ${email}` : ""}\nReferral code: ${referralCode}${validatedReferredBy ? `\nReferred by: ${validatedReferredBy}` : ""}\nTotal on waitlist: ${total}`,
+          title: "New updates signup",
+          content: `Email: ${email}${wallet ? `\nWallet: ${wallet}` : ""}\nTotal signups: ${total}`,
         }).catch(() => {});
 
-        // Send confirmation email to subscriber if email provided
-        if (email) {
-          await sendWaitlistConfirmation({ email, walletAddress: wallet, position: total }).catch(() => {});
-        }
+        await sendWaitlistConfirmation({ email, walletAddress: wallet, position: total }).catch(() => {});
 
-        return { success: true, position: total, referralCode };
-      }),
-
-    getReferralStats: publicProcedure
-      .input(z.object({ referralCode: z.string().max(12) }))
-      .query(async ({ input }) => {
-        const code = input.referralCode.trim().toUpperCase();
-        const count = await getReferralCount(code);
-        return { referralCount: count };
+        return { success: true, position: total };
       }),
   }),
 
@@ -160,10 +136,7 @@ export const appRouter = router({
     setWallet: protectedProcedure
       .input(
         z.object({
-          walletAddress: z
-            .string()
-            .min(26, "Invalid wallet address")
-            .max(64, "Invalid wallet address"),
+          walletAddress: ethAddressSchema,
         })
       )
       .mutation(async ({ ctx, input }) => {
@@ -178,46 +151,21 @@ export const appRouter = router({
 
   // ── Network Proxy ─────────────────────────────────────────────────────────
   network: router({
-    getPrice: publicProcedure.query(async () => {
-      // GeckoTerminal API — free, no key required
-      // Once a QuickSwap pool exists for GWC, replace PAIR_ADDRESS with the actual pair address
-      const GWC_CONTRACT = "0x7709cD433dCCf28467d2c9084f4d4db89f3E87B2";
-      const GECKO_URL = `https://api.geckoterminal.com/api/v2/networks/polygon_pos/tokens/${GWC_CONTRACT}`;
-
-      const result = await fetchWithCache<{
-        price_usd: string | null;
-        fdv_usd: string | null;
-        volume_usd_24h: string | null;
-        price_change_24h: number | null;
-      }>(
-        "gwc:price",
-        GECKO_URL,
-        { price_usd: null, fdv_usd: null, volume_usd_24h: null, price_change_24h: null }
-      );
-
-      // GeckoTerminal wraps the data in data.attributes
-      const raw = result.data as unknown as {
-        data?: { attributes?: {
-          price_usd?: string | null;
-          fdv_usd?: string | null;
-          volume_usd?: { h24?: string } | null;
-          price_change_percentage?: { h24?: number } | null;
-        } }
-      };
-      const attrs = raw?.data?.attributes;
-
-      return {
-        price_usd: attrs?.price_usd ?? null,
-        fdv_usd: attrs?.fdv_usd ?? null,
-        volume_usd_24h: attrs?.volume_usd?.h24 ?? null,
-        price_change_24h: attrs?.price_change_percentage?.h24 ?? null,
-        fromCache: result.fromCache,
-        updatedAt: result.updatedAt,
-      };
-    }),
-
-
     getStats: publicProcedure.query(async () => {
+      const base = coordinatorBase();
+      const empty = {
+        data: {
+          total_tasks: 0,
+          active_workers: 0,
+          total_workers: 0,
+          current_epoch: 0,
+          best_accuracy: 0,
+          networkStatus: base ? "unknown" : "unconfigured",
+        },
+        fromCache: false,
+        updatedAt: null as Date | null,
+      };
+      if (!base) return empty;
       // /api/ai/stats returns { totalTasksCompleted, uniqueWorkers, networkStatus: "active", ... }
       const result = await fetchWithCache<{
         totalTasksCompleted: number;
@@ -226,7 +174,7 @@ export const appRouter = router({
         bestAccuracyEver: number;
       }>(
         "coordinator:status",
-        `${COORDINATOR_URL}/api/ai/stats`,
+        `${base}/api/ai/stats`,
         { totalTasksCompleted: 0, uniqueWorkers: 0, networkStatus: "unknown", bestAccuracyEver: 0 }
       );
       // Normalise to the shape the frontend expects
@@ -246,13 +194,17 @@ export const appRouter = router({
     }),
 
     getLeaderboard: publicProcedure.query(async () => {
+      const base = coordinatorBase();
+      if (!base) {
+        return { data: [], fromCache: false, updatedAt: null as Date | null };
+      }
       // /api/ai/leaderboard returns { leaderboard: [...], totalResults: N }
       const result = await fetchWithCache<{
         leaderboard: { wallet: string; tasks: number; avgAccuracy?: number }[];
         totalResults: number;
       }>(
         "coordinator:leaderboard",
-        `${COORDINATOR_URL}/api/ai/leaderboard`,
+        `${base}/api/ai/leaderboard`,
         { leaderboard: [], totalResults: 0 }
       );
       // Unwrap to the array the frontend expects

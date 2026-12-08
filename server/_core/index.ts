@@ -1,26 +1,21 @@
 import "dotenv/config";
-import express from "express";
 import { createServer } from "http";
 import net from "net";
-import { createExpressMiddleware } from "@trpc/server/adapters/express";
-import { registerOAuthRoutes } from "./oauth";
-import { registerStorageProxy } from "./storageProxy";
-import { appRouter } from "../routers";
-import { createContext } from "./context";
 import { serveStatic, setupVite } from "./vite";
 import { setCacheEntry } from "../db";
+import { ENV } from "./env";
+import { createApp } from "./app";
 
-const COORDINATOR_URL = "https://206.81.5.13.nip.io";
 const REFRESH_INTERVAL_MS = 5 * 60 * 1000; // 5 minutes
 
-async function refreshCoordinatorCache() {
+async function refreshCoordinatorCache(base: string) {
   const endpoints = [
     { key: "coordinator:status", path: "/api/ai/stats" },
     { key: "coordinator:leaderboard", path: "/api/ai/leaderboard" },
   ];
   for (const { key, path } of endpoints) {
     try {
-      const res = await fetch(`${COORDINATOR_URL}${path}`, { signal: AbortSignal.timeout(10_000) });
+      const res = await fetch(`${base}${path}`, { signal: AbortSignal.timeout(10_000) });
       if (res.ok) {
         const data = await res.json();
         await setCacheEntry(key, JSON.stringify(data));
@@ -33,9 +28,13 @@ async function refreshCoordinatorCache() {
 }
 
 function startCoordinatorRefreshJob() {
-  // Run immediately on startup, then every 5 minutes
-  refreshCoordinatorCache().catch(() => {});
-  setInterval(() => refreshCoordinatorCache().catch(() => {}), REFRESH_INTERVAL_MS);
+  if (!ENV.coordinatorUrl) {
+    console.warn("[Cache] COORDINATOR_URL is unset; coordinator refresh is off.");
+    return;
+  }
+  const base = ENV.coordinatorUrl;
+  refreshCoordinatorCache(base).catch(() => {});
+  setInterval(() => refreshCoordinatorCache(base).catch(() => {}), REFRESH_INTERVAL_MS);
   console.log("[Cache] Coordinator refresh job started (every 5 minutes)");
 }
 
@@ -59,21 +58,8 @@ async function findAvailablePort(startPort: number = 3000): Promise<number> {
 }
 
 async function startServer() {
-  const app = express();
+  const app = createApp();
   const server = createServer(app);
-  // Configure body parser with larger size limit for file uploads
-  app.use(express.json({ limit: "50mb" }));
-  app.use(express.urlencoded({ limit: "50mb", extended: true }));
-  registerStorageProxy(app);
-  registerOAuthRoutes(app);
-  // tRPC API
-  app.use(
-    "/api/trpc",
-    createExpressMiddleware({
-      router: appRouter,
-      createContext,
-    })
-  );
   // development mode uses Vite, production mode uses static files
   if (process.env.NODE_ENV === "development") {
     await setupVite(app, server);

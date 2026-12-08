@@ -1,5 +1,5 @@
 /**
- * GreenWaveCoin — Admin Dashboard
+ * FolkCompute — admin.
  * Blog post management (create, edit, publish/draft toggle, delete).
  * Protected: admin role required.
  */
@@ -276,7 +276,7 @@ export default function Admin() {
         {/* Header */}
         <div className="mb-8">
           <h1 className="text-3xl font-black mb-1" style={{ fontFamily: "Syne, sans-serif" }}>Blog Management</h1>
-          <p style={{ color: "#64748b" }}>Create, edit, and publish posts for the GreenWaveCoin blog.</p>
+          <p style={{ color: "#64748b" }}>Create, edit, and publish posts for the FolkCompute notes.</p>
         </div>
 
         {/* Stats row */}

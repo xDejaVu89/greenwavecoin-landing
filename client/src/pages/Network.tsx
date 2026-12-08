@@ -1,6 +1,6 @@
 /**
- * GreenWaveCoin — Network Explorer
- * Live stats, full leaderboard, and network health indicators.
+ * Legacy GreenWaveCoin network explorer.
+ * Counts come from the retiring coordinator and are not FolkCompute activity.
  */
 
 import { useState } from "react";
@@ -73,12 +73,14 @@ export default function Network() {
 
         {/* Header */}
         <div className="mb-10">
-          <Badge className="mb-4" style={{ background: "rgba(6,182,212,0.1)", color: "#06b6d4", border: "1px solid rgba(6,182,212,0.3)" }}>Live Data</Badge>
+          <Badge className="mb-4" style={{ background: "rgba(245,158,11,0.1)", color: "#f59e0b", border: "1px solid rgba(245,158,11,0.3)" }}>Legacy GreenWaveCoin</Badge>
           <h1 className="text-4xl font-bold mb-3" style={{ fontFamily: "Syne, sans-serif" }}>
-            Network{" "}
-            <span style={{ background: "linear-gradient(135deg, #06b6d4, #10b981)", WebkitBackgroundClip: "text", WebkitTextFillColor: "transparent" }}>Explorer</span>
+            Previous{" "}
+            <span style={{ background: "linear-gradient(135deg, #06b6d4, #10b981)", WebkitBackgroundClip: "text", WebkitTextFillColor: "transparent" }}>network</span>
           </h1>
-          <p style={{ color: "#64748b" }}>Real-time view of the GreenWaveCoin distributed research network.</p>
+          <p style={{ color: "#64748b" }}>
+            An archive of the retiring GreenWaveCoin coordinator. It is not a FolkCompute contest, and it does not pay for a place on the list.
+          </p>
         </div>
 
         {/* Health Banner */}
@@ -89,7 +91,7 @@ export default function Network() {
           <div className={`w-2.5 h-2.5 rounded-full ${error ? "" : "animate-pulse"}`}
             style={{ background: error ? "#f87171" : "#10b981", boxShadow: error ? "none" : "0 0 8px #10b981" }} />
           <span className="text-sm font-semibold" style={{ color: error ? "#f87171" : "#10b981" }}>
-            {error ? "Coordinator Offline" : "Network Healthy"}
+            {error ? "Legacy coordinator offline" : "Legacy coordinator responded"}
           </span>
           <span className="text-xs ml-auto" style={{ color: "#475569" }}>Polygon Mainnet</span>
         </div>
@@ -121,11 +123,11 @@ export default function Network() {
             <div className="flex items-center gap-2">
               <Trophy size={18} style={{ color: "#f59e0b" }} />
               <h2 className="font-bold" style={{ fontFamily: "Syne, sans-serif" }}>
-                Full Leaderboard
+                Archive
                 {leaders.length > 0 && <span className="ml-2 text-sm font-normal" style={{ color: "#475569" }}>({leaders.length} workers)</span>}
               </h2>
             </div>
-            <Badge style={{ background: "rgba(16,185,129,0.1)", color: "#10b981", border: "1px solid rgba(16,185,129,0.3)" }}>Live</Badge>
+            <Badge style={{ background: "rgba(245,158,11,0.1)", color: "#f59e0b", border: "1px solid rgba(245,158,11,0.3)" }}>Legacy</Badge>
           </div>
 
           {/* Table header */}
@@ -152,8 +154,8 @@ export default function Network() {
                   style={{ borderBottom: "1px solid rgba(51,65,85,0.2)" }}
                 >
                   <div className="col-span-1">
-                    <span className="text-sm font-mono font-bold" style={{ color: rank <= 3 ? "#f59e0b" : "#475569" }}>
-                      {rank <= 3 ? ["🥇","🥈","🥉"][rank - 1] : `#${rank}`}
+                    <span className="text-sm font-mono" style={{ color: "#475569" }}>
+                      {rank}
                     </span>
                   </div>
                   <div className="col-span-7">

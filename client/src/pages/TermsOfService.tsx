@@ -1,11 +1,11 @@
 /**
- * GreenWaveCoin — Terms of Service Page
+ * FolkCompute — Terms of Service Page
  * Design: Deep Space / Cosmic Research
  */
 
 import { Zap } from "lucide-react";
 
-const LAST_UPDATED = "June 12, 2026";
+const LAST_UPDATED = "December 7, 2026";
 
 function Section({ title, children }: { title: string; children: React.ReactNode }) {
   return (
@@ -37,7 +37,7 @@ export default function TermsOfService() {
           <div className="w-7 h-7 rounded-lg flex items-center justify-center" style={{ background: "linear-gradient(135deg, #06b6d4, #10b981)" }}>
             <Zap size={14} className="text-white" />
           </div>
-          GreenWaveCoin
+          FolkCompute
         </a>
         <a href="/" className="text-sm hover:text-[#06b6d4] transition-colors" style={{ color: "#64748b" }}>
           ← Back to Home
@@ -61,27 +61,32 @@ export default function TermsOfService() {
 
           <Section title="1. Acceptance of Terms">
             <p>
-              By accessing the GreenWaveCoin website at{" "}
-              <a href="https://greenwavecoin.com" className="hover:underline" style={{ color: "#06b6d4" }}>greenwavecoin.com</a>{" "}
-              ("Site") or running the GreenWaveCoin Worker application ("Worker"), you agree to be bound by these Terms of Service ("Terms"). If you do not agree to these Terms, do not use the Service.
+              By accessing the FolkCompute website at{" "}
+              <a href="https://folkcompute.com" className="hover:underline" style={{ color: "#06b6d4" }}>folkcompute.com</a>{" "}
+              ("Site"), you agree to be bound by these Terms of Service ("Terms"). A FolkCompute client is not available yet. If you do not agree to these Terms, do not use the Site.
             </p>
             <p>
-              GreenWaveCoin is an open-source, decentralized compute network. These Terms govern your use of the Site, the Worker application, and any related services (collectively, the "Service").
+              These Terms govern your use of the Site and any client that is later published (together, the "Service").
             </p>
           </Section>
 
           <Section title="2. Description of Service">
             <p>
-              GreenWaveCoin operates a distributed compute network on the Polygon blockchain. Contributors ("Workers") run the GreenWaveCoin Worker application on their personal computers, donating idle CPU cycles to neural architecture search (NAS) AI research tasks. In return, Workers earn GWC tokens distributed via on-chain Merkle proof claims.
+              FolkCompute is under development. The planned service lets a person donate idle computer power to real science, in the style of BOINC. An optional reward for verified science credit may exist later. It is never sold, it has zero premine, and this site does not state an amount or a price. It is not an investment. There is no client to install today.
             </p>
-            <SubSection title="2.1 GWC Token">
+            <SubSection title="2.1 FLKC">
               <p>
-                GWC is a utility token on the Polygon Mainnet used to reward compute contributions. GWC is not an investment product, security, or financial instrument. Holding GWC does not confer ownership, equity, profit-sharing rights, or any claim against GreenWaveCoin or its contributors.
+                FLKC is not an investment, security, or financial instrument. It is not offered for sale. Holding it does not confer ownership, equity, profit-sharing rights, or any claim against FolkCompute or its contributors. This site does not state a price for FLKC.
               </p>
             </SubSection>
-            <SubSection title="2.2 Compute Contributions">
+            <SubSection title="2.2 Previous GreenWaveCoin tokens">
               <p>
-                By running the Worker, you voluntarily donate idle CPU resources to the GreenWaveCoin network. You may stop contributing at any time by closing the Worker application. Earned but unclaimed rewards remain claimable on-chain for the duration specified in the smart contract.
+                GreenWaveCoin (GWC) tokens and contracts from the previous project are being retired. They are not FLKC. A legacy claim page may still refer to those contracts.
+              </p>
+            </SubSection>
+            <SubSection title="2.3 Compute Contributions">
+              <p>
+                If you later run a FolkCompute client, you may stop at any time by closing it. You are responsible for your own electricity and hardware. Legacy GreenWaveCoin claims, where still possible, follow the previous contracts and are not FLKC.
               </p>
             </SubSection>
           </Section>
@@ -99,7 +104,7 @@ export default function TermsOfService() {
           <Section title="4. User Responsibilities">
             <SubSection title="4.1 Wallet Security">
               <p>
-                You are solely responsible for the security of your Polygon-compatible wallet and private keys. GreenWaveCoin has no ability to recover lost wallets or reverse on-chain transactions. Never share your private key with anyone.
+                You are solely responsible for the security of your Polygon-compatible wallet and private keys. FolkCompute has no ability to recover lost wallets or reverse on-chain transactions. Never share your private key with anyone.
               </p>
             </SubSection>
             <SubSection title="4.2 Acceptable Use">
@@ -114,66 +119,66 @@ export default function TermsOfService() {
             </SubSection>
             <SubSection title="4.3 Hardware and Electricity">
               <p>
-                You are responsible for any costs associated with running the Worker, including electricity consumption and hardware wear. GreenWaveCoin is not liable for any hardware damage, increased electricity bills, or other costs incurred from running the Worker.
+                You are responsible for any costs associated with running the Worker, including electricity consumption and hardware wear. FolkCompute is not liable for any hardware damage, increased electricity bills, or other costs incurred from running the Worker.
               </p>
             </SubSection>
           </Section>
 
           <Section title="5. Token Rewards and Claims">
             <p>
-              GWC token rewards are calculated based on validated compute contributions per epoch (approximately 24-hour periods). Reward amounts are determined solely by the coordinator's validation logic and the on-chain smart contract parameters.
+              FLKC is not issued by this website today. When issuance exists, it will follow verified useful compute only. FolkCompute does not promise any amount of FLKC, and it does not quote a price or a return.
             </p>
             <p>
-              GreenWaveCoin makes no guarantee of any specific reward amount, token price, or return on compute contribution. Reward rates may change based on network participation, epoch parameters, and governance decisions. Unclaimed rewards expire as specified in the RewardEscrowV2 smart contract.
+              Legacy GreenWaveCoin claims, if still available, follow the previous contracts. Those tokens are being retired.
             </p>
           </Section>
 
           <Section title="6. Intellectual Property">
             <p>
-              GreenWaveCoin is open-source software released under the MIT License. The source code is publicly available at{" "}
-              <a href="https://github.com/xDejaVu89/greenwavecoin" target="_blank" rel="noopener noreferrer" className="hover:underline" style={{ color: "#06b6d4" }}>github.com/xDejaVu89/greenwavecoin</a>.
+              FolkCompute is open-source software released under the MIT License. The source code is publicly available at{" "}
+              <a href="https://github.com/xDejaVu89/greenwavecoin" target="_blank" rel="noopener noreferrer" className="hover:underline" style={{ color: "#06b6d4" }}>the legacy GreenWaveCoin repository</a>.
               You are free to use, modify, and distribute the code in accordance with the MIT License.
             </p>
             <p>
-              The GreenWaveCoin name, logo, and branding are not covered by the MIT License and may not be used without prior written permission.
+              The FolkCompute name, logo, and branding are not covered by the MIT License and may not be used without prior written permission.
             </p>
           </Section>
 
           <Section title="7. Disclaimers and Risk Warnings">
             <SubSection title="7.1 No Financial Advice">
               <p>
-                Nothing on this Site or in the Service constitutes financial, investment, legal, or tax advice. You should consult qualified professionals before making any decisions related to cryptocurrency.
+                Nothing on this Site is financial, investment, legal, or tax advice. FLKC is not sold and is not offered as an investment.
               </p>
             </SubSection>
-            <SubSection title="7.2 Cryptocurrency Risk">
+            <SubSection title="7.2 No price and no return">
               <p>
-                Cryptocurrency tokens, including GWC, are highly volatile and speculative. The value of GWC may decrease to zero. Past performance is not indicative of future results. You may lose any value associated with GWC tokens.
+                FolkCompute does not state a market price, market value, or expected return for FLKC. Do not treat the project as a way to make money. Previous GreenWaveCoin tokens are being retired and are not a promise of value.
               </p>
             </SubSection>
             <SubSection title="7.3 Smart Contract Risk">
               <p>
-                The GreenWaveCoin smart contracts have not been formally audited by a third-party security firm. Smart contracts may contain bugs or vulnerabilities. You interact with the smart contracts at your own risk.
+                The FolkCompute smart contracts have not been formally audited by a third-party security firm. Smart contracts may contain bugs or vulnerabilities. You interact with the smart contracts at your own risk.
               </p>
             </SubSection>
             <SubSection title="7.4 Service Availability">
               <p>
-                GreenWaveCoin is provided "as is" without warranty of any kind. We do not guarantee uninterrupted availability of the coordinator server, website, or network. The Service may be modified, suspended, or discontinued at any time without notice.
+                FolkCompute is provided "as is" without warranty of any kind. We do not guarantee uninterrupted availability of the coordinator server, website, or network. The Service may be modified, suspended, or discontinued at any time without notice.
               </p>
             </SubSection>
           </Section>
 
           <Section title="8. Limitation of Liability">
             <p>
-              To the maximum extent permitted by applicable law, GreenWaveCoin and its contributors shall not be liable for any indirect, incidental, special, consequential, or punitive damages, including but not limited to loss of profits, loss of data, loss of tokens, or hardware damage, arising out of or related to your use of the Service.
+              To the maximum extent permitted by applicable law, FolkCompute and its contributors shall not be liable for any indirect, incidental, special, consequential, or punitive damages, including but not limited to loss of profits, loss of data, loss of tokens, or hardware damage, arising out of or related to your use of the Service.
             </p>
             <p>
-              In no event shall GreenWaveCoin's total liability to you exceed the total amount of GWC tokens earned by you through the Service in the thirty (30) days preceding the event giving rise to the claim.
+              In no event shall FolkCompute's total liability to you exceed the reasonable documented out-of-pocket costs you incurred to use the Service in the thirty (30) days preceding the event giving rise to the claim.
             </p>
           </Section>
 
           <Section title="9. Indemnification">
             <p>
-              You agree to indemnify, defend, and hold harmless GreenWaveCoin and its contributors from and against any claims, damages, losses, liabilities, costs, and expenses (including reasonable attorneys' fees) arising out of or related to your use of the Service, your violation of these Terms, or your violation of any applicable law.
+              You agree to indemnify, defend, and hold harmless FolkCompute and its contributors from and against any claims, damages, losses, liabilities, costs, and expenses (including reasonable attorneys' fees) arising out of or related to your use of the Service, your violation of these Terms, or your violation of any applicable law.
             </p>
           </Section>
 
@@ -192,7 +197,7 @@ export default function TermsOfService() {
           <Section title="12. Contact">
             <p>
               If you have any questions about these Terms of Service, please contact us at{" "}
-              <a href="mailto:gwc@greenwavecoin.com" className="hover:underline" style={{ color: "#06b6d4" }}>gwc@greenwavecoin.com</a>.
+              <a href="mailto:hello@folkcompute.com" className="hover:underline" style={{ color: "#06b6d4" }}>hello@folkcompute.com</a>.
             </p>
           </Section>
 
@@ -206,7 +211,7 @@ export default function TermsOfService() {
           <span>·</span>
           <a href="/terms" className="hover:text-[#06b6d4] transition-colors" style={{ color: "#06b6d4" }}>Terms of Service</a>
           <span>·</span>
-          <p>© 2026 GreenWaveCoin</p>
+          <p>© 2026 FolkCompute</p>
         </div>
       </footer>
 

@@ -1,6 +1,6 @@
 /**
- * GWC Reward Claim Portal
- * Workers connect MetaMask, check their claimable GWC, and submit on-chain claims.
+ * Legacy GreenWaveCoin claim portal.
+ * These contracts are the retiring GWC deployment, not FolkCompute (FLKC).
  */
 
 import { useState, useEffect, useCallback } from "react";
@@ -13,10 +13,13 @@ import {
   Wallet, Coins, CheckCircle2, AlertCircle, Loader2,
   ExternalLink, ArrowRight, Zap, RefreshCw, ShieldCheck
 } from "lucide-react";
+import { configuredCoordinatorUrl, LEGACY_GWC_ESCROW, LEGACY_GWC_TOKEN } from "@shared/legacy";
 
-const REWARD_POOL_ADDRESS = "0x6a5e4DE78a5Be75c308fCb5833ECC35412511D86" as const;
-const GWC_TOKEN_ADDRESS = "0x7709cD433dCCf28467d2c9084f4d4db89f3E87B2" as const;
-const COORDINATOR_URL = "https://api.greenwavecoin.com";
+const REWARD_POOL_ADDRESS = LEGACY_GWC_ESCROW;
+/** VITE_LEGACY_TOKEN_ADDRESS overrides the retiring contract shown in shared/legacy.ts. */
+const LEGACY_TOKEN_ADDRESS = (import.meta.env.VITE_LEGACY_TOKEN_ADDRESS || LEGACY_GWC_TOKEN) as `0x${string}`;
+/** Set with VITE_COORDINATOR_URL. Unset means this page does not call a coordinator. */
+const COORDINATOR_URL = configuredCoordinatorUrl(import.meta.env.VITE_COORDINATOR_URL);
 
 // RewardEscrowV2 ABI — Merkle-based claim with index
 const REWARD_POOL_ABI = parseAbi([
@@ -34,6 +37,7 @@ type ClaimData = {
   epochId: bigint;
   index: bigint;
   amount: bigint;  // in wei
+  /** Legacy GreenWaveCoin coordinator field name. */
   amountGwc: string;
   proof: `0x${string}`[];
   alreadyClaimed: boolean;
@@ -80,6 +84,7 @@ async function switchToPolygon(): Promise<boolean> {
 }
 
 async function fetchClaimData(wallet: string): Promise<{ epochId: number; index: number; cumulativeAmount: string; amountGwc: string; proof: string[] } | null> {
+  if (!COORDINATOR_URL) return null;
   try {
     const res = await fetch(`${COORDINATOR_URL}/api/rewards/proof?wallet=${wallet}`, {
       signal: AbortSignal.timeout(8000),
@@ -94,7 +99,7 @@ async function fetchClaimData(wallet: string): Promise<{ epochId: number; index:
 export default function Claim() {
   const [wallet, setWallet] = useState<string | null>(null);
   const [chainId, setChainId] = useState<number | null>(null);
-  const [gwcBalance, setGwcBalance] = useState<string | null>(null);
+  const [legacyBalance, setLegacyBalance] = useState<string | null>(null);
   const [claimData, setClaimData] = useState<ClaimData | null>(null);
   const [loadingClaim, setLoadingClaim] = useState(false);
   const [txState, setTxState] = useState<TxState>("idle");
@@ -109,12 +114,12 @@ export default function Claim() {
   const loadOnChainData = useCallback(async (addr: string) => {
     try {
       const balance = await publicClient.readContract({
-        address: GWC_TOKEN_ADDRESS,
+        address: LEGACY_TOKEN_ADDRESS,
         abi: ERC20_ABI,
         functionName: "balanceOf",
         args: [addr as `0x${string}`],
       }) as bigint;
-      setGwcBalance(formatUnits(balance, 18));
+      setLegacyBalance(formatUnits(balance, 18));
     } catch { /* ignore */ }
   }, []);
 
@@ -122,10 +127,15 @@ export default function Claim() {
     setLoadingClaim(true);
     setError(null);
     try {
+      if (!COORDINATOR_URL) {
+        setClaimData(null);
+        setError("No coordinator is configured. Set VITE_COORDINATOR_URL to reach the retiring GreenWaveCoin claim records.");
+        return;
+      }
       const data = await fetchClaimData(addr);
       if (!data) {
         setClaimData(null);
-        setError("No pending rewards found for this wallet. Make sure you've run the worker and your wallet is registered in the dashboard.");
+        setError("No claim record was returned for this wallet.");
         return;
       }
 
@@ -203,7 +213,7 @@ export default function Claim() {
       const arr = accounts as string[];
       setWallet(arr[0] ?? null);
       setClaimData(null);
-      setGwcBalance(null);
+      setLegacyBalance(null);
     };
     const onChainChanged = (id: unknown) => setChainId(parseInt(id as string, 16));
     window.ethereum.on("accountsChanged", onAccountsChanged);
@@ -215,7 +225,7 @@ export default function Claim() {
   }, []);
 
   const isWrongNetwork = wallet !== null && chainId !== null && chainId !== 137;
-  const claimableGWC = claimData && !claimData.alreadyClaimed ? parseFloat(claimData.amountGwc) : 0;
+  const claimableLegacy = claimData && !claimData.alreadyClaimed ? parseFloat(claimData.amountGwc) : 0;
 
   return (
     <div className="min-h-screen" style={{ backgroundColor: "#020b18", color: "#f0f9ff" }}>
@@ -237,7 +247,7 @@ export default function Claim() {
               <Zap size={16} className="text-white" />
             </div>
             <span className="font-bold text-lg" style={{ fontFamily: "Syne, sans-serif" }}>
-              GreenWaveCoin
+              FolkCompute
             </span>
           </a>
           <a href="/" className="text-sm" style={{ color: "#64748b" }}>
@@ -257,16 +267,17 @@ export default function Claim() {
               border: "1px solid rgba(16,185,129,0.3)",
             }}
           >
-            Reward Portal
+            Legacy GreenWaveCoin
           </Badge>
           <h1
             className="font-bold text-4xl mb-4"
             style={{ fontFamily: "Syne, sans-serif" }}
           >
-            Claim Your GWC Rewards
+            Previous token claims
           </h1>
           <p className="text-lg" style={{ color: "#94a3b8" }}>
-            Connect your worker wallet to check and claim your earned GWC tokens on Polygon.
+            This page talks to the retiring GreenWaveCoin contracts. It is not FolkCompute and it does not issue FLKC.
+            FolkCompute is under development. Previous GreenWaveCoin tokens are being retired.
           </p>
           {latestEpoch !== null && (
             <div
@@ -403,17 +414,17 @@ export default function Claim() {
                     </p>
                   </div>
                 </div>
-                {gwcBalance !== null && (
+                {legacyBalance !== null && (
                   <div className="text-right">
-                    <p className="text-xs" style={{ color: "#64748b" }}>GWC Balance</p>
+                    <p className="text-xs" style={{ color: "#64748b" }}>Legacy balance</p>
                     <p
                       className="font-mono text-sm font-semibold"
                       style={{ color: "#10b981" }}
                     >
-                      {parseFloat(gwcBalance).toLocaleString(undefined, {
+                      {parseFloat(legacyBalance).toLocaleString(undefined, {
                         maximumFractionDigits: 2,
                       })}{" "}
-                      GWC
+                      legacy GWC
                     </p>
                   </div>
                 )}
@@ -471,7 +482,7 @@ export default function Claim() {
                       }}
                     >
                       <p className="text-sm mb-2" style={{ color: "#64748b" }}>
-                        Claimable GWC
+                        Claimable legacy GWC
                       </p>
                       <p
                         className="font-mono font-extrabold text-4xl mb-1"
@@ -480,12 +491,12 @@ export default function Claim() {
                           fontFamily: "JetBrains Mono, monospace",
                         }}
                       >
-                        {claimableGWC.toLocaleString(undefined, {
+                        {claimableLegacy.toLocaleString(undefined, {
                           maximumFractionDigits: 4,
                         })}
                       </p>
                       <p className="text-sm" style={{ color: "#64748b" }}>
-                        GWC &middot; Epoch #{claimData.epochId.toString()}
+                        legacy GWC &middot; Epoch #{claimData.epochId.toString()}
                       </p>
                     </div>
 
@@ -526,10 +537,10 @@ export default function Claim() {
                       ) : (
                         <>
                           Claim{" "}
-                          {claimableGWC.toLocaleString(undefined, {
+                          {claimableLegacy.toLocaleString(undefined, {
                             maximumFractionDigits: 4,
                           })}{" "}
-                          GWC <ArrowRight size={18} />
+                          legacy GWC <ArrowRight size={18} />
                         </>
                       )}
                     </Button>
@@ -552,7 +563,7 @@ export default function Claim() {
                     Rewards Claimed!
                   </h3>
                   <p className="text-sm mb-6" style={{ color: "#64748b" }}>
-                    Your GWC tokens have been sent to your wallet. It may take a few
+                    The legacy GreenWaveCoin tokens have been sent to your wallet. It may take a few
                     seconds to appear.
                   </p>
                   <a
@@ -602,12 +613,12 @@ export default function Claim() {
             {
               icon: <Coins size={16} />,
               title: "Check Rewards",
-              desc: "Your cumulative earnings are verified against the on-chain Merkle root.",
+              desc: "The legacy coordinator checks this wallet against the on-chain record.",
             },
             {
               icon: <CheckCircle2 size={16} />,
               title: "Claim On-Chain",
-              desc: "One transaction sends your GWC directly to your wallet — no custodian.",
+              desc: "One transaction sends the retiring GreenWaveCoin tokens to your wallet.",
             },
           ].map((c) => (
             <div

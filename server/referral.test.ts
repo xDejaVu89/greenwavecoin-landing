@@ -1,55 +1,27 @@
 import { describe, it, expect } from "vitest";
-import { generateReferralCode } from "./db";
+import { ETH_ADDRESS_RE, ethAddressSchema, optionalEthAddressSchema } from "@shared/wallet";
 
-describe("Referral System", () => {
-  describe("generateReferralCode", () => {
-    it("generates an 8-character code", () => {
-      const code = generateReferralCode();
-      expect(code).toHaveLength(8);
-    });
+const VALID = "0x7709cD433dCCf28467d2c9084f4d4db89f3E87B2";
 
-    it("generates codes with only allowed characters (no confusable chars)", () => {
-      const ALLOWED = /^[ABCDEFGHJKLMNPQRSTUVWXYZ23456789]+$/;
-      for (let i = 0; i < 100; i++) {
-        const code = generateReferralCode();
-        expect(code).toMatch(ALLOWED);
-        // Should not contain confusable characters
-        expect(code).not.toContain("0");
-        expect(code).not.toContain("O");
-        expect(code).not.toContain("1");
-        expect(code).not.toContain("I");
-      }
-    });
-
-    it("generates unique codes across multiple calls", () => {
-      const codes = new Set<string>();
-      for (let i = 0; i < 1000; i++) {
-        codes.add(generateReferralCode());
-      }
-      // With 1000 codes from a 32^8 space, expect near-perfect uniqueness
-      expect(codes.size).toBeGreaterThan(990);
-    });
-
-    it("generates codes that are uppercase", () => {
-      for (let i = 0; i < 50; i++) {
-        const code = generateReferralCode();
-        expect(code).toBe(code.toUpperCase());
-      }
-    });
+describe("wallet address", () => {
+  it("accepts 0x plus 40 hex characters", () => {
+    expect(ETH_ADDRESS_RE.test(VALID)).toBe(true);
+    expect(ethAddressSchema.parse(VALID)).toBe(VALID);
   });
 
-  describe("Referral URL format", () => {
-    it("referral link format is correct", () => {
-      const code = "ABC12345";
-      const origin = "https://greenwavecoin.com";
-      const link = `${origin}/?ref=${code}`;
-      expect(link).toBe("https://greenwavecoin.com/?ref=ABC12345");
-    });
+  it("rejects a length-only string", () => {
+    expect(ETH_ADDRESS_RE.test("0x" + "g".repeat(40))).toBe(false);
+    expect(ethAddressSchema.safeParse("not-an-address").success).toBe(false);
+    expect(ethAddressSchema.safeParse("0x1234").success).toBe(false);
+  });
 
-    it("URL param ref is properly read", () => {
-      const url = new URL("https://greenwavecoin.com/?ref=ABC12345");
-      const ref = url.searchParams.get("ref");
-      expect(ref).toBe("ABC12345");
-    });
+  it("treats a blank wallet as omitted", () => {
+    expect(optionalEthAddressSchema.parse("")).toBeUndefined();
+    expect(optionalEthAddressSchema.parse(undefined)).toBeUndefined();
+    expect(optionalEthAddressSchema.parse(`  ${VALID}  `)).toBe(VALID);
+  });
+
+  it("rejects a non-empty wallet that is not 20 bytes of hex", () => {
+    expect(optionalEthAddressSchema.safeParse("0xnothex").success).toBe(false);
   });
 });
