@@ -6,7 +6,7 @@
 import { useEffect, useRef, useState } from "react";
 import { useAuth } from "@/_core/hooks/useAuth";
 import { trpc } from "@/lib/trpc";
-import { useNetworkStats, useLeaderboard } from "@/hooks/useCoordinator";
+import { useNetworkStats } from "@/hooks/useCoordinator";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import {
@@ -16,8 +16,9 @@ import {
   LEGACY_GWC_NETWORK_IMAGE,
   LEGACY_GWC_POLYGONSCAN,
   LEGACY_GWC_TOKEN,
-  resolveCoordinatorUrl,
+  configuredCoordinatorUrl,
 } from "@shared/legacy";
+import { ETH_ADDRESS_RE } from "@shared/wallet";
 import {
   Cpu, Trophy, Zap, Globe, ChevronRight, Copy, Check,
   Activity, Users, BarChart3, Layers, Github, ExternalLink,
@@ -25,8 +26,8 @@ import {
   CheckCircle2, Clock, ChevronDown, ChevronUp, Menu, X
 } from "lucide-react";
 
-/** Legacy GreenWaveCoin coordinator unless VITE_COORDINATOR_URL is set. */
-const COORDINATOR_URL = resolveCoordinatorUrl(import.meta.env.VITE_COORDINATOR_URL).url;
+/** Set with VITE_COORDINATOR_URL. Unset means this page does not call a coordinator. */
+const COORDINATOR_URL = configuredCoordinatorUrl(import.meta.env.VITE_COORDINATOR_URL);
 
 // ─── Particle Network Canvas ───────────────────────────────────────────────
 function ParticleCanvas() {
@@ -166,26 +167,13 @@ function AnimatedCounter({ value, suffix = "" }: { value: number; suffix?: strin
 function WaitlistSection() {
   const [wallet, setWallet] = useState("");
   const [email, setEmail] = useState("");
-  const [referredByInput, setReferredByInput] = useState("");
   const [submitted, setSubmitted] = useState(false);
-  const [position, setPosition] = useState<number | null>(null);
-  const [myReferralCode, setMyReferralCode] = useState<string | null>(null);
-  const [copiedReferral, setCopiedReferral] = useState(false);
   const [error, setError] = useState("");
-
-  // Read ?ref= query param from URL on mount
-  useEffect(() => {
-    const params = new URLSearchParams(window.location.search);
-    const ref = params.get("ref");
-    if (ref) setReferredByInput(ref.toUpperCase());
-  }, []);
 
   const { data: countData } = trpc.waitlist.count.useQuery();
   const joinMutation = trpc.waitlist.join.useMutation({
-    onSuccess: (data) => {
+    onSuccess: () => {
       setSubmitted(true);
-      setPosition(data.position);
-      setMyReferralCode(data.referralCode ?? null);
       setError("");
     },
     onError: (err) => {
@@ -195,23 +183,20 @@ function WaitlistSection() {
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
+    const trimmedWallet = wallet.trim();
+    if (trimmedWallet && !ETH_ADDRESS_RE.test(trimmedWallet)) {
+      setError("Wallet must be 0x followed by 40 hex characters, or leave it blank.");
+      return;
+    }
+    if (!email.trim()) {
+      setError("Enter an email address.");
+      return;
+    }
     setError("");
     joinMutation.mutate({
-      walletAddress: wallet,
-      email: email || undefined,
-      referredBy: referredByInput.trim().toUpperCase() || undefined,
+      walletAddress: trimmedWallet,
+      email: email.trim(),
     });
-  };
-
-  const referralLink = myReferralCode
-    ? `${window.location.origin}/?ref=${myReferralCode}`
-    : null;
-
-  const copyReferralLink = () => {
-    if (!referralLink) return;
-    navigator.clipboard.writeText(referralLink);
-    setCopiedReferral(true);
-    setTimeout(() => setCopiedReferral(false), 2000);
   };
 
   return (
@@ -224,7 +209,7 @@ function WaitlistSection() {
             <span style={{ background: "linear-gradient(135deg, #06b6d4, #10b981)", WebkitBackgroundClip: "text", WebkitTextFillColor: "transparent" }}>something to run</span>
           </h2>
           <p className="text-lg mb-3" style={{ color: "#64748b" }}>
-            FolkCompute is under development. Leave a note if you want an occasional update when a client is actually ready. This list does not reserve FLKC and does not put anyone ahead.
+            FolkCompute is under development. Leave an email if you want a note when a client exists. This is a plain signup. It does not reserve anything and it does not rank anyone.
           </p>
           {countData && countData.count > 0 && (
             <p className="text-sm mb-8 font-mono" style={{ color: "#06b6d4" }}>
@@ -237,64 +222,19 @@ function WaitlistSection() {
               <div className="w-16 h-16 rounded-full flex items-center justify-center mx-auto mb-4" style={{ background: "rgba(16,185,129,0.15)" }}>
                 <CheckCircle2 size={32} className="text-[#10b981]" />
               </div>
-              <h3 className="font-bold text-2xl mb-2" style={{ fontFamily: "Syne, sans-serif", color: "#f0f9ff" }}>You're on the list</h3>
+              <h3 className="font-bold text-2xl mb-2" style={{ fontFamily: "Syne, sans-serif", color: "#f0f9ff" }}>You're signed up</h3>
               <p className="text-sm mb-6" style={{ color: "#64748b" }}>
-                Signup <span className="font-bold" style={{ color: "#10b981" }}>#{position}</span>.
-                We'll write when there is a real client to try. Nothing is reserved.
+                We'll email you when there is a client to try.
               </p>
-
-              {referralLink && (
-                <div className="mt-2" style={{ background: "rgba(6,182,212,0.06)", border: "1px solid rgba(6,182,212,0.2)", borderRadius: "12px", padding: "20px" }}>
-                  <p className="text-xs font-semibold mb-1" style={{ color: "#06b6d4", textTransform: "uppercase", letterSpacing: "0.1em" }}>Your Referral Link</p>
-                  <p className="text-xs mb-4" style={{ color: "#64748b" }}>
-                    Share this link if someone else wants the same updates. It does not increase a reward.
-                  </p>
-                  <div className="flex items-center gap-2 px-3 py-2 rounded-lg" style={{ background: "rgba(7,20,40,0.8)", border: "1px solid rgba(6,182,212,0.3)" }}>
-                    <span className="flex-1 text-xs font-mono truncate text-left" style={{ color: "#94a3b8" }}>{referralLink}</span>
-                    <button
-                      onClick={copyReferralLink}
-                      className="flex items-center gap-1.5 px-3 py-1.5 rounded-md text-xs font-semibold flex-shrink-0 transition-colors"
-                      style={{
-                        background: copiedReferral ? "rgba(16,185,129,0.15)" : "rgba(6,182,212,0.15)",
-                        color: copiedReferral ? "#10b981" : "#06b6d4",
-                        border: `1px solid ${copiedReferral ? "rgba(16,185,129,0.3)" : "rgba(6,182,212,0.3)"}`,
-                      }}
-                    >
-                      {copiedReferral ? <Check size={12} /> : <Copy size={12} />}
-                      {copiedReferral ? "Copied!" : "Copy"}
-                    </button>
-                  </div>
-                  <div className="flex items-center justify-center gap-4 mt-4">
-                    <a
-                      href={`https://twitter.com/intent/tweet?text=${encodeURIComponent(`FolkCompute (FLKC) is under development: a fair-launch token with zero premine that is never sold, and is only earned for verified useful compute on ordinary computers. Updates: ${referralLink}`)}`}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="text-xs font-semibold px-4 py-2 rounded-lg transition-colors"
-                      style={{ background: "rgba(29,161,242,0.1)", color: "#1da1f2", border: "1px solid rgba(29,161,242,0.2)" }}
-                    >
-                      Share on X
-                    </a>
-                    <a
-                      href="https://discord.gg/RZgnnbjrH4"
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="text-xs font-semibold px-4 py-2 rounded-lg transition-colors"
-                      style={{ background: "rgba(88,101,242,0.1)", color: "#5865f2", border: "1px solid rgba(88,101,242,0.2)" }}
-                    >
-                      Join Discord
-                    </a>
-                  </div>
-                </div>
-              )}
             </div>
           ) : (
             <form onSubmit={handleSubmit} className="space-y-4">
               <div>
                 <input
-                  type="text"
-                  placeholder="Wallet address to store with this signup (0x...)"
-                  value={wallet}
-                  onChange={e => setWallet(e.target.value)}
+                  type="email"
+                  placeholder="Email for development notes"
+                  value={email}
+                  onChange={e => setEmail(e.target.value)}
                   required
                   className="w-full px-4 py-3 rounded-xl text-sm outline-none"
                   style={{
@@ -307,32 +247,15 @@ function WaitlistSection() {
               </div>
               <div>
                 <input
-                  type="email"
-                  placeholder="Email (optional — development notes only)"
-                  value={email}
-                  onChange={e => setEmail(e.target.value)}
+                  type="text"
+                  placeholder="Wallet (optional) — 0x and 40 hex characters"
+                  value={wallet}
+                  onChange={e => setWallet(e.target.value)}
                   className="w-full px-4 py-3 rounded-xl text-sm outline-none"
                   style={{
                     background: "rgba(7,20,40,0.8)",
                     border: "1px solid rgba(51,65,85,0.4)",
                     color: "#f0f9ff",
-                  }}
-                />
-              </div>
-              <div>
-                <input
-                  type="text"
-                  placeholder="Referral code (optional — e.g. ABC12345)"
-                  value={referredByInput}
-                  onChange={e => setReferredByInput(e.target.value.toUpperCase())}
-                  maxLength={12}
-                  className="w-full px-4 py-3 rounded-xl text-sm outline-none"
-                  style={{
-                    background: "rgba(7,20,40,0.8)",
-                    border: referredByInput ? "1px solid rgba(245,158,11,0.4)" : "1px solid rgba(51,65,85,0.4)",
-                    color: referredByInput ? "#f59e0b" : "#f0f9ff",
-                    fontFamily: "JetBrains Mono, monospace",
-                    letterSpacing: referredByInput ? "0.1em" : "normal",
                   }}
                 />
               </div>
@@ -348,7 +271,7 @@ function WaitlistSection() {
                 {joinMutation.isPending ? "Saving..." : "Send me updates"}
               </Button>
               <p className="text-xs" style={{ color: "#475569" }}>
-                The address and email are stored so we can send a development note. This does not reserve FLKC.
+                Email is required. A wallet is optional and is stored only if you add one. This signup is not a referral and it does not reserve a reward.
               </p>
             </form>
           )}
@@ -387,6 +310,7 @@ function LiveTasksTicker() {
   useEffect(() => {
     // Poll the coordinator every 30 seconds for real task count
     const poll = () => {
+      if (!COORDINATOR_URL) return;
       fetch(`${COORDINATOR_URL}/api/ai/status`)
         .then(r => r.json())
         .then((d: { total_tasks?: number }) => {
@@ -444,7 +368,6 @@ export default function Home() {
   let { user, loading, error, isAuthenticated, logout } = useAuth();
 
   const stats = useNetworkStats();
-  const { data: leaders } = useLeaderboard();
   const [mobileNavOpen, setMobileNavOpen] = useState(false);
   const [scrollProgress, setScrollProgress] = useState(0);
   useScrollReveal();
@@ -460,7 +383,6 @@ export default function Home() {
     return () => window.removeEventListener("scroll", onScroll);
   }, []);
 
-  const truncate = (addr: string) => addr ? `${addr.slice(0, 6)}...${addr.slice(-4)}` : "—";
   const navLinks = [
     { href: "#about", label: "About" },
     { href: "#how-it-works", label: "How it works" },
@@ -570,13 +492,12 @@ export default function Home() {
             </h1>
 
             <p className="text-lg mb-4 max-w-xl leading-relaxed" style={{ color: "#94a3b8" }}>
-              FolkCompute (FLKC) is a fair-launch token with zero premine. It is never sold.
-              It is only earned for verified useful compute done on regular people's computers.
-              Rewards are planned from verified BOINC science credit.
+              FolkCompute is an app for donating idle computer power to real science, in the style of BOINC.
+              It runs on regular people's computers, not a corporate cluster. It is under development, and there is no client to install yet.
             </p>
             <p className="text-base mb-8 max-w-xl leading-relaxed" style={{ color: "#64748b" }}>
-              FolkCompute is under development. The previous GreenWaveCoin tokens are being retired.
-              This site does not quote a price, and there is no client to install yet.
+              A later version may keep an optional reward for verified science credit. That reward is never sold and has no premine.
+              This site does not state an amount or a price. It is not an investment. Previous GreenWaveCoin tokens are being retired.
             </p>
 
             <div className="flex flex-wrap gap-4">
@@ -675,7 +596,7 @@ export default function Home() {
                 icon: <Target size={20} />,
                 color: "#06b6d4",
                 title: "Zero premine",
-                desc: "No founder, team, or investor pile is created before the work. If it was not earned by verified compute, it is not issued.",
+                desc: "No founder, team, or investor pile is created ahead of useful work. Nothing is issued for a sale.",
                 tag: "Fair launch",
               },
               {
@@ -797,7 +718,7 @@ export default function Home() {
                 { step: "01", icon: <Globe size={20} />, title: "A person chooses to help", desc: "When a client exists, it will run on that person's own computer. There is no download on this site today.", color: "#06b6d4" },
                 { step: "02", icon: <Cpu size={20} />, title: "The computer does useful work", desc: "The planned work is science compute that can be checked, in the style of BOINC. Busywork does not count.", color: "#10b981" },
                 { step: "03", icon: <Layers size={20} />, title: "The result is verified", desc: "Credit is accepted only when it matches a verified BOINC science-credit record. Unchecked results are ignored.", color: "#06b6d4" },
-                { step: "04", icon: <Trophy size={20} />, title: "FLKC is recorded for that work", desc: "The token is issued only for verified compute. It is not sold, and this page will not tell you what it is worth.", color: "#10b981" },
+                { step: "04", icon: <Trophy size={20} />, title: "An optional record", desc: "Verified science credit may later carry an optional reward. It is never sold. This page does not state an amount or a price.", color: "#10b981" },
               ].map(s => (
                 <div key={s.step} className="flex gap-5">
                   <div className="flex-shrink-0 w-10 h-10 rounded-xl flex items-center justify-center" style={{ background: `rgba(${s.color === "#06b6d4" ? "6, 182, 212" : "16, 185, 129"}, 0.1)`, color: s.color }}>
@@ -831,59 +752,6 @@ export default function Home() {
                 </div>
               </div>
             </div>
-          </div>
-        </div>
-      </section>
-
-      {/* ── Leaderboard ── */}
-      <section id="leaderboard" className="py-20" style={{ background: "linear-gradient(to bottom, #071428, #020b18)" }}>
-        <div className="container">
-          <div className="text-center mb-14">
-            <Badge className="mb-4" style={{ background: "rgba(6, 182, 212, 0.1)", color: "#06b6d4", border: "1px solid rgba(6, 182, 212, 0.3)" }}>
-              Legacy GreenWaveCoin leaderboard
-            </Badge>
-            <h2 className="font-display font-bold text-4xl mb-3" style={{ fontFamily: "Syne, sans-serif" }}>
-              Previous contributors
-            </h2>
-            <p className="text-sm max-w-xl mx-auto" style={{ color: "#64748b" }}>
-              Wallets recorded by the retiring GreenWaveCoin coordinator. This is not a FolkCompute ranking.
-            </p>
-          </div>
-
-          <div className="max-w-3xl mx-auto glass-card rounded-2xl overflow-hidden">
-            <div className="grid grid-cols-4 px-6 py-3 text-xs uppercase tracking-widest" style={{ color: "#475569", borderBottom: "1px solid rgba(6, 182, 212, 0.1)", fontFamily: "JetBrains Mono, monospace" }}>
-              <span>Rank</span>
-              <span className="col-span-2">Wallet</span>
-              <span className="text-right">Tasks / Avg Acc.</span>
-            </div>
-
-            {leaders.length === 0 ? (
-              <div className="py-16 text-center" style={{ color: "#475569" }}>
-                <Trophy size={40} className="mx-auto mb-4 opacity-30" />
-                <p className="font-display font-semibold" style={{ fontFamily: "Syne, sans-serif" }}>No workers yet</p>
-                <p className="text-sm mt-1">The legacy coordinator returned no rows.</p>
-              </div>
-            ) : (
-              leaders.slice(0, 10).map((w, i) => (
-                <div key={w.wallet} className="grid grid-cols-4 px-6 py-4 items-center transition-colors hover:bg-white/5" style={{ borderBottom: "1px solid rgba(6, 182, 212, 0.06)" }}>
-                  <div className="flex items-center gap-2">
-                    <span className="font-mono-data font-medium" style={{ color: i === 0 ? "#f59e0b" : i === 1 ? "#94a3b8" : i === 2 ? "#cd7c2f" : "#475569", fontFamily: "JetBrains Mono, monospace" }}>
-                      #{i + 1}
-                    </span>
-                    {i === 0 && <Trophy size={14} style={{ color: "#f59e0b" }} />}
-                  </div>
-                  <div className="col-span-2 flex items-center gap-2">
-                    <span className="font-mono-data text-sm" style={{ fontFamily: "JetBrains Mono, monospace" }}>{truncate(w.wallet)}</span>
-                    <CopyButton text={w.wallet} />
-                  </div>
-                  <div className="text-right font-mono-data text-sm" style={{ fontFamily: "JetBrains Mono, monospace" }}>
-                    <span style={{ color: "#06b6d4" }}>{w.validTasks}</span>
-                    <span style={{ color: "#475569" }}> / </span>
-                    <span style={{ color: "#10b981" }}>{((w.accuracy ?? 0) * 100).toFixed(1)}%</span>
-                  </div>
-                </div>
-              ))
-            )}
           </div>
         </div>
       </section>
@@ -1005,7 +873,7 @@ export default function Home() {
             {[
               { q: "Is FolkCompute available to run?", a: "No. FolkCompute is under development. This site does not offer a client download." },
               { q: "Can I buy FLKC?", a: "No. FLKC is never sold. There is no presale and no exchange listing on this project." },
-              { q: "How would FLKC be issued?", a: "Only for verified useful compute on regular people's computers. The plan is to follow verified BOINC science credit. Nothing is issued for unverified work, and this site does not estimate how many tokens a computer would record." },
+              { q: "Is there a payment for running the app?", a: "The point of the app is to donate idle computer power to real science. An optional reward for verified BOINC credit may exist later. This site does not state an amount or a price, and it does not estimate what a computer would record." },
               { q: "Is there a premine?", a: "No. Zero premine. Tokens are not created ahead of verified work for a team, a treasury, or anyone else." },
               { q: "What happened to GreenWaveCoin?", a: "GreenWaveCoin (GWC) is the previous project. Those tokens are being retired. Legacy contract addresses are listed on this page, and the legacy claim page is still linked for people who already hold them. They are not FLKC." },
               { q: "Does this site show a token price?", a: "No. FolkCompute does not quote a price or a market value." },

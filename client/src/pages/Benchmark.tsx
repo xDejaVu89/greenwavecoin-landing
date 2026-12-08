@@ -30,8 +30,8 @@ export default function Benchmark() {
           No earnings estimate
         </h1>
         <p className="text-lg leading-relaxed mb-4" style={{ color: "#94a3b8" }}>
-          FolkCompute does not calculate how many FLKC a computer would record per day, month, or year.
-          FLKC is under development. It is never sold, it has zero premine, and it is only earned for verified useful compute.
+          FolkCompute does not estimate a payout. The app, when it exists, is for donating idle computer power to real science.
+          It is under development. An optional reward is never sold, and this page does not state an amount or a price.
         </p>
         <p className="text-base leading-relaxed" style={{ color: "#64748b" }}>
           The old calculator guessed token amounts from hardware specs. That guess is removed.

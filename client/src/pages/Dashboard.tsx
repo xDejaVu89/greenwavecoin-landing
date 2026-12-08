@@ -1,20 +1,20 @@
 /**
  * FolkCompute — account dashboard.
  * Network figures shown here are from the legacy GreenWaveCoin coordinator.
- * Protected page: requires login. Shows worker stats, wallet linkage, and leaderboard rank.
+ * Protected page: requires login. Shows account details. It does not rank people or quote a reward.
  */
 
 import { useState } from "react";
 import { useAuth } from "@/_core/hooks/useAuth";
 import { trpc } from "@/lib/trpc";
-import { useNetworkStats, useLeaderboard } from "@/hooks/useCoordinator";
+import { useNetworkStats } from "@/hooks/useCoordinator";
+import { ETH_ADDRESS_RE } from "@shared/wallet";
 import { Button } from "@/components/ui/button";
-import { Badge } from "@/components/ui/badge";
 import { getLoginUrl } from "@/const";
 import {
   Zap, Trophy, Cpu, Wallet, Github, ExternalLink,
-  LogOut, ArrowLeft, CheckCircle2, AlertCircle, Loader2,
-  Activity, Users, BarChart3, Share2, ShieldCheck, Settings
+  LogOut, ArrowLeft, CheckCircle2, Loader2,
+  Activity, Users, BarChart3, Settings
 } from "lucide-react";
 
 const POLYGONSCAN_URL = "https://polygonscan.com/address/";
@@ -27,22 +27,9 @@ export default function Dashboard() {
   const { totalResults, uniqueWorkers, currentEpoch, bestAccuracy } = useNetworkStats(30_000);
   const coordinatorStats = { total_tasks: totalResults, active_workers: uniqueWorkers, current_epoch: currentEpoch, best_accuracy: bestAccuracy };
 
-  const { data: rawLb } = useLeaderboard(60_000);
-  const leaderboard: { wallet: string; validTasks: number; rank: number }[] = rawLb.map(
-    (e, i: number) => ({ wallet: e.wallet, validTasks: e.validTasks, rank: i + 1 })
-  );
-
   const [walletInput, setWalletInput] = useState("");
   const [walletSaved, setWalletSaved] = useState(false);
   const [walletError, setWalletError] = useState("");
-
-  const { data: myBadges } = trpc.badges.getMy.useQuery(undefined, { enabled: !!user });
-
-  const claimBadge = trpc.badges.claim.useMutation({
-    onSuccess: () => utils.badges.getMy.invalidate(),
-  });
-
-  const utils = trpc.useUtils();
 
   const { data: profile, refetch: refetchProfile } = trpc.dashboard.getProfile.useQuery(
     undefined,
@@ -59,13 +46,6 @@ export default function Dashboard() {
     onError: (err) => setWalletError(err.message),
   });
 
-  // Find this user's rank on the leaderboard by wallet
-  const myRank = profile?.walletAddress
-    ? leaderboard.find(l => l.wallet.toLowerCase() === profile.walletAddress?.toLowerCase())
-    : null;
-
-  const truncate = (addr: string) => addr ? `${addr.slice(0, 6)}...${addr.slice(-4)}` : "—";
-
   // Redirect to login if not authenticated
   if (!loading && !user) {
     return (
@@ -75,7 +55,7 @@ export default function Dashboard() {
             <Zap size={28} className="text-white" />
           </div>
           <h1 className="text-2xl font-bold mb-3" style={{ fontFamily: "Syne, sans-serif" }}>Sign in to access your dashboard</h1>
-          <p className="text-sm mb-6" style={{ color: "#64748b" }}>Track your contributions, link your wallet, and see your rank on the leaderboard.</p>
+          <p className="text-sm mb-6" style={{ color: "#64748b" }}>Sign in to manage your account. FolkCompute does not rank contributors or quote a reward.</p>
           <a href={getLoginUrl()}>
             <Button className="w-full" style={{ background: "linear-gradient(135deg, #06b6d4, #10b981)", color: "#020b18", border: "none" }}>
               Sign In
@@ -177,32 +157,21 @@ export default function Dashboard() {
                     <ExternalLink size={13} style={{ color: "#06b6d4" }} />
                   </a>
                 </div>
-                {myRank && (
-                  <div className="mt-3 rounded-lg" style={{ background: "rgba(16,185,129,0.05)", border: "1px solid rgba(16,185,129,0.2)" }}>
-                    <div className="flex items-center gap-2 p-3">
-                      <Trophy size={14} className="text-[#f59e0b]" />
-                      <span className="text-sm flex-1" style={{ color: "#f0f9ff" }}>Rank <strong>#{myRank.rank}</strong> — {myRank.validTasks.toLocaleString()} tasks</span>
-                    </div>
-                    <div className="px-3 pb-3">
-                      <a
-                        href={`https://twitter.com/intent/tweet?text=${encodeURIComponent(`FolkCompute (FLKC) is under development: verified useful compute on ordinary computers, never sold, zero premine. ${window.location.origin}`)}`}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                      >
-                        <Button size="sm" variant="outline" className="w-full gap-2 text-xs"
-                          style={{ borderColor: "rgba(29,161,242,0.4)", color: "#1da1f2", background: "rgba(29,161,242,0.05)" }}>
-                          <Share2 size={12} /> Share your rank on X
-                        </Button>
-                      </a>
-                    </div>
-                  </div>
-                )}
               </div>
             ) : (
-              <p className="text-sm mb-4" style={{ color: "#64748b" }}>Link your Polygon wallet to track your rewards on-chain.</p>
+              <p className="text-sm mb-4" style={{ color: "#64748b" }}>A wallet is optional. If you add one, it must be 0x followed by 40 hex characters.</p>
             )}
 
-            <form onSubmit={e => { e.preventDefault(); setWalletError(""); setWalletMutation.mutate({ walletAddress: walletInput }); }} className="space-y-3">
+            <form onSubmit={e => {
+              e.preventDefault();
+              const trimmed = walletInput.trim();
+              if (!ETH_ADDRESS_RE.test(trimmed)) {
+                setWalletError("Wallet must be 0x followed by 40 hex characters.");
+                return;
+              }
+              setWalletError("");
+              setWalletMutation.mutate({ walletAddress: trimmed });
+            }} className="space-y-3">
               <input
                 type="text"
                 placeholder="0x... Polygon wallet address"
@@ -219,90 +188,12 @@ export default function Dashboard() {
             </form>
           </div>
 
-          {/* ── Leaderboard ── */}
           <div className="lg:col-span-2 rounded-2xl p-6" style={{ background: "rgba(7,20,40,0.8)", border: "1px solid rgba(51,65,85,0.4)" }}>
-            <div className="flex items-center gap-2 mb-4">
-              <Trophy size={18} style={{ color: "#f59e0b" }} />
-              <h2 className="font-bold" style={{ fontFamily: "Syne, sans-serif" }}>Network Leaderboard</h2>
-              <Badge className="ml-auto text-xs" style={{ background: "rgba(6,182,212,0.1)", color: "#06b6d4", border: "1px solid rgba(6,182,212,0.3)" }}>Live</Badge>
-            </div>
-
-            {leaderboard.length === 0 ? (
-              <div className="flex items-center justify-center h-32">
-                <Loader2 size={20} className="animate-spin" style={{ color: "#475569" }} />
-              </div>
-            ) : (
-              <div className="space-y-2 max-h-80 overflow-y-auto pr-1">
-                {leaderboard.slice(0, 20).map((entry) => {
-                  const isMe = profile?.walletAddress?.toLowerCase() === entry.wallet.toLowerCase();
-                  return (
-                    <div
-                      key={entry.wallet}
-                      className="flex items-center gap-3 px-3 py-2.5 rounded-lg"
-                      style={{
-                        background: isMe ? "rgba(6,182,212,0.08)" : "rgba(0,0,0,0.2)",
-                        border: isMe ? "1px solid rgba(6,182,212,0.3)" : "1px solid transparent",
-                      }}
-                    >
-                      <span className="w-6 text-center text-xs font-mono font-bold" style={{ color: entry.rank <= 3 ? "#f59e0b" : "#475569" }}>
-                        {entry.rank <= 3 ? ["🥇","🥈","🥉"][entry.rank - 1] : `#${entry.rank}`}
-                      </span>
-                      <code className="flex-1 text-xs truncate" style={{ color: isMe ? "#06b6d4" : "#94a3b8", fontFamily: "JetBrains Mono, monospace" }}>
-                        {truncate(entry.wallet)}{isMe && " (you)"}
-                      </code>
-                      <span className="text-xs font-mono font-semibold" style={{ color: "#f0f9ff" }}>{entry.validTasks.toLocaleString()}</span>
-                      <span className="text-xs" style={{ color: "#475569" }}>tasks</span>
-                    </div>
-                  );
-                })}
-              </div>
-            )}
-          </div>
-        </div>
-
-        {/* ── Milestone Badges ── */}
-        <div className="mt-8 rounded-2xl p-6" style={{ background: "rgba(7,20,40,0.8)", border: "1px solid rgba(51,65,85,0.4)" }}>
-          <div className="flex items-center gap-2 mb-5">
-            <ShieldCheck size={18} style={{ color: "#06b6d4" }} />
-            <h2 className="text-base font-bold" style={{ fontFamily: "Syne, sans-serif" }}>Milestone Badges</h2>
-          </div>
-          <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
-            {([
-              { milestone: "tasks_100" as const, label: "100 Tasks", emoji: "🌱", desc: "Complete 100 tasks", threshold: 100 },
-              { milestone: "tasks_1000" as const, label: "1,000 Tasks", emoji: "⚡", desc: "Complete 1,000 tasks", threshold: 1000 },
-              { milestone: "tasks_10000" as const, label: "10,000 Tasks", emoji: "🔥", desc: "Complete 10,000 tasks", threshold: 10000 },
-              { milestone: "top_10" as const, label: "Top 10", emoji: "🏆", desc: "Reach top 10 on leaderboard", threshold: 0 },
-            ]).map(b => {
-              const earned = myBadges?.some(mb => mb.milestone === b.milestone);
-              const myTasks = myRank?.validTasks ?? 0;
-              const isTop10 = myRank ? myRank.rank <= 10 : false;
-              const eligible = b.milestone === "top_10" ? isTop10 : myTasks >= b.threshold;
-              return (
-                <div key={b.milestone} className="rounded-xl p-4 text-center transition-all" style={{
-                  background: earned ? "rgba(16,185,129,0.08)" : "rgba(0,0,0,0.3)",
-                  border: earned ? "1px solid rgba(16,185,129,0.3)" : "1px solid rgba(51,65,85,0.3)",
-                  opacity: !earned && !eligible ? 0.5 : 1,
-                }}>
-                  <div className="text-3xl mb-2" style={{ filter: earned ? "none" : "grayscale(1)" }}>{b.emoji}</div>
-                  <div className="text-xs font-bold mb-1" style={{ color: earned ? "#10b981" : "#f0f9ff" }}>{b.label}</div>
-                  <div className="text-xs mb-3" style={{ color: "#475569" }}>{b.desc}</div>
-                  {earned ? (
-                    <span className="text-xs px-2 py-0.5 rounded-full" style={{ background: "rgba(16,185,129,0.15)", color: "#10b981" }}>Earned ✓</span>
-                  ) : eligible ? (
-                    <button
-                      onClick={() => claimBadge.mutate({ milestone: b.milestone, taskCount: myTasks, isTop10 })}
-                      disabled={claimBadge.isPending}
-                      className="text-xs px-3 py-1 rounded-full font-semibold transition-all"
-                      style={{ background: "linear-gradient(135deg, #06b6d4, #10b981)", color: "#020b18" }}
-                    >
-                      Claim
-                    </button>
-                  ) : (
-                    <span className="text-xs" style={{ color: "#334155" }}>Locked</span>
-                  )}
-                </div>
-              );
-            })}
+            <h2 className="font-bold mb-2" style={{ fontFamily: "Syne, sans-serif" }}>No ranking</h2>
+            <p className="text-sm leading-relaxed" style={{ color: "#64748b" }}>
+              FolkCompute does not keep a leaderboard and does not pay for a position.
+              The app, when it exists, is for donating idle computer power to real science.
+            </p>
           </div>
         </div>
 

@@ -13,12 +13,13 @@ import {
   Wallet, Coins, CheckCircle2, AlertCircle, Loader2,
   ExternalLink, ArrowRight, Zap, RefreshCw, ShieldCheck
 } from "lucide-react";
-import { LEGACY_GWC_ESCROW, LEGACY_GWC_TOKEN, resolveCoordinatorUrl } from "@shared/legacy";
+import { configuredCoordinatorUrl, LEGACY_GWC_ESCROW, LEGACY_GWC_TOKEN } from "@shared/legacy";
 
 const REWARD_POOL_ADDRESS = LEGACY_GWC_ESCROW;
-const LEGACY_TOKEN_ADDRESS = LEGACY_GWC_TOKEN;
-/** Legacy GreenWaveCoin coordinator unless VITE_COORDINATOR_URL is set. */
-const COORDINATOR_URL = resolveCoordinatorUrl(import.meta.env.VITE_COORDINATOR_URL).url;
+/** VITE_LEGACY_TOKEN_ADDRESS overrides the retiring contract shown in shared/legacy.ts. */
+const LEGACY_TOKEN_ADDRESS = (import.meta.env.VITE_LEGACY_TOKEN_ADDRESS || LEGACY_GWC_TOKEN) as `0x${string}`;
+/** Set with VITE_COORDINATOR_URL. Unset means this page does not call a coordinator. */
+const COORDINATOR_URL = configuredCoordinatorUrl(import.meta.env.VITE_COORDINATOR_URL);
 
 // RewardEscrowV2 ABI — Merkle-based claim with index
 const REWARD_POOL_ABI = parseAbi([
@@ -83,6 +84,7 @@ async function switchToPolygon(): Promise<boolean> {
 }
 
 async function fetchClaimData(wallet: string): Promise<{ epochId: number; index: number; cumulativeAmount: string; amountGwc: string; proof: string[] } | null> {
+  if (!COORDINATOR_URL) return null;
   try {
     const res = await fetch(`${COORDINATOR_URL}/api/rewards/proof?wallet=${wallet}`, {
       signal: AbortSignal.timeout(8000),
@@ -125,10 +127,15 @@ export default function Claim() {
     setLoadingClaim(true);
     setError(null);
     try {
+      if (!COORDINATOR_URL) {
+        setClaimData(null);
+        setError("No coordinator is configured. Set VITE_COORDINATOR_URL to reach the retiring GreenWaveCoin claim records.");
+        return;
+      }
       const data = await fetchClaimData(addr);
       if (!data) {
         setClaimData(null);
-        setError("No pending rewards found for this wallet. Make sure you've run the worker and your wallet is registered in the dashboard.");
+        setError("No claim record was returned for this wallet.");
         return;
       }
 

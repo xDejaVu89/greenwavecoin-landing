@@ -72,7 +72,7 @@ export default function TermsOfService() {
 
           <Section title="2. Description of Service">
             <p>
-              FolkCompute is under development. The planned service lets a person run useful compute on their own computer. FLKC, if issued, is a fair-launch token with zero premine. It is never sold. It is only earned for verified useful compute. Rewards are planned from verified BOINC science credit. There is no client to install on this site today.
+              FolkCompute is under development. The planned service lets a person donate idle computer power to real science, in the style of BOINC. An optional reward for verified science credit may exist later. It is never sold, it has zero premine, and this site does not state an amount or a price. It is not an investment. There is no client to install today.
             </p>
             <SubSection title="2.1 FLKC">
               <p>

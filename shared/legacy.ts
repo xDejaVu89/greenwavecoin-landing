@@ -27,12 +27,12 @@ export const LEGACY_GWC_WORKER_IMAGE =
   "https://d2xsxph8kpxj0f.cloudfront.net/310519663681352275/7AUMafBNxaAid4r9BoRGkg/gwc-worker-screenshot-RTajZKyu8p4RZSSjuvYYdi.webp";
 
 /**
- * Server and browser coordinator base URL.
- * `COORDINATOR_URL` / `VITE_COORDINATOR_URL` override this.
- * When unset, callers keep reading the legacy GreenWaveCoin API.
+ * Coordinator base URL from configuration.
+ * `COORDINATOR_URL` on the server, `VITE_COORDINATOR_URL` in the browser.
+ * Unset means "do not call a coordinator". The legacy GreenWaveCoin host above
+ * is not used unless an operator sets it in that variable.
  */
-export function resolveCoordinatorUrl(configured?: string | null): { url: string; legacy: boolean } {
+export function configuredCoordinatorUrl(configured?: string | null): string | null {
   const trimmed = configured?.trim().replace(/\/$/, "") ?? "";
-  if (trimmed) return { url: trimmed, legacy: false };
-  return { url: LEGACY_GWC_COORDINATOR_URL, legacy: true };
+  return trimmed || null;
 }

@@ -59,7 +59,7 @@ export default function PrivacyPolicy() {
                 <li><strong>Wallet address</strong> — a wallet address you choose to store, used to attribute verified compute if a FolkCompute client is released. FolkCompute is under development and does not distribute tokens today. Any legacy GreenWaveCoin reward lookup uses the previous contracts, which are being retired.</li>
                 <li><strong>Hardware identifiers</strong> — a pseudonymous worker ID derived from your machine to track task assignment and completion. This ID does not contain personally identifiable information.</li>
                 <li><strong>Task results</strong> — the output of neural architecture search (NAS) computations performed by your CPU. These are scientific data, not personal data.</li>
-                <li><strong>Performance metrics</strong> — CPU utilisation, tasks completed, and uptime, used to calculate reward amounts and display leaderboard statistics.</li>
+                <li><strong>Performance metrics</strong> — CPU utilisation, tasks completed, and uptime, used to check that the work happened. They are not used to quote a payment or a rank prize.</li>
               </ul>
               <p>The Worker does <strong>not</strong> collect, transmit, or store: browsing history, files on your computer, keystrokes, screenshots, microphone or camera data, or any other personal information beyond what is listed above.</p>
             </SubSection>

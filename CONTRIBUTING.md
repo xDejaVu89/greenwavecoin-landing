@@ -1,6 +1,6 @@
 # Contributing to FolkCompute
 
-Thank you for your interest in contributing to FolkCompute. The landing site is open source. FolkCompute (FLKC) is under development: a fair-launch token with zero premine that is never sold and is only earned for verified useful compute. Do not add price tickers, earnings calculators, token-sale pages, or get-in-early copy.
+Thank you for your interest in contributing to FolkCompute. The landing site is open source. FolkCompute is an app for donating idle computer power to real science. An optional reward is never sold, and the site must not state an amount or a price. Do not add price tickers, earnings calculators, referral funnels, token-sale pages, or get-in-early copy.
 
 ---
 
@@ -62,7 +62,7 @@ The site will be available at `http://localhost:3000`.
 
 ### Environment Variables
 
-Set `COORDINATOR_URL` for the server refresh job and `VITE_COORDINATOR_URL` for the browser. If unset, those reads use the legacy GreenWaveCoin API. There is no earnings calculator to configure.
+Set `COORDINATOR_URL` for the server and `VITE_COORDINATOR_URL` for the browser. If unset, that side does not call a coordinator. There is no earnings calculator to configure.
 
 ### Running Tests
 

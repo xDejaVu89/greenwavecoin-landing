@@ -1,0 +1,1 @@
+ALTER TABLE `waitlist` MODIFY `walletAddress` varchar(64);

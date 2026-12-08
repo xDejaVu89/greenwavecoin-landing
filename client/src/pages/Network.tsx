@@ -79,7 +79,7 @@ export default function Network() {
             <span style={{ background: "linear-gradient(135deg, #06b6d4, #10b981)", WebkitBackgroundClip: "text", WebkitTextFillColor: "transparent" }}>network</span>
           </h1>
           <p style={{ color: "#64748b" }}>
-            Records from the retiring GreenWaveCoin coordinator. FolkCompute is under development and does not use these figures.
+            An archive of the retiring GreenWaveCoin coordinator. It is not a FolkCompute contest, and it does not pay for a place on the list.
           </p>
         </div>
 
@@ -123,7 +123,7 @@ export default function Network() {
             <div className="flex items-center gap-2">
               <Trophy size={18} style={{ color: "#f59e0b" }} />
               <h2 className="font-bold" style={{ fontFamily: "Syne, sans-serif" }}>
-                Full Leaderboard
+                Archive
                 {leaders.length > 0 && <span className="ml-2 text-sm font-normal" style={{ color: "#475569" }}>({leaders.length} workers)</span>}
               </h2>
             </div>
@@ -154,8 +154,8 @@ export default function Network() {
                   style={{ borderBottom: "1px solid rgba(51,65,85,0.2)" }}
                 >
                   <div className="col-span-1">
-                    <span className="text-sm font-mono font-bold" style={{ color: rank <= 3 ? "#f59e0b" : "#475569" }}>
-                      {rank <= 3 ? ["🥇","🥈","🥉"][rank - 1] : `#${rank}`}
+                    <span className="text-sm font-mono" style={{ color: "#475569" }}>
+                      {rank}
                     </span>
                   </div>
                   <div className="col-span-7">

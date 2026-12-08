@@ -43,9 +43,9 @@ export default function Grants() {
           There is no token sale
         </h1>
         <p className="text-lg mb-6 leading-relaxed" style={{ color: "#94a3b8" }}>
-          FolkCompute (FLKC) is under development. It is a fair-launch token with zero premine.
-          It is never sold. It is only earned for verified useful compute on regular people's computers.
-          Rewards are planned from verified BOINC science credit.
+          FolkCompute is an app for donating idle computer power to real science, in the style of BOINC.
+          It is under development. An optional reward for verified science credit may exist later.
+          That reward is never sold. This page does not state an amount or a price.
         </p>
         <p className="text-base mb-10 leading-relaxed" style={{ color: "#64748b" }}>
           This page used to describe a community presale, exchange listings, and a liquidity pool.

@@ -10,11 +10,10 @@ function getResend(): Resend | null {
 export async function sendWaitlistConfirmation({
   email,
   walletAddress,
-  position,
 }: {
   email: string;
-  walletAddress: string;
-  position: number;
+  walletAddress?: string;
+  position?: number;
 }): Promise<boolean> {
   const resend = getResend();
   if (!resend) {
@@ -26,7 +25,7 @@ export async function sendWaitlistConfirmation({
     const { error } = await resend.emails.send({
       from: BRAND_EMAIL_FROM,
       to: [email],
-      subject: `${BRAND_NAME} is under development — you're on the updates list`,
+      subject: `${BRAND_NAME} updates`,
       html: `
 <!DOCTYPE html>
 <html lang="en">
@@ -43,27 +42,26 @@ export async function sendWaitlistConfirmation({
           <tr>
             <td style="padding:40px 40px 24px;text-align:center;">
               <h1 style="margin:0;font-size:28px;font-weight:800;color:#ffffff;letter-spacing:-0.5px;">${BRAND_NAME}</h1>
-              <p style="margin:8px 0 0;font-size:14px;color:#a0c4d8;letter-spacing:1px;text-transform:uppercase;">Useful compute, from regular computers</p>
+              <p style="margin:8px 0 0;font-size:14px;color:#a0c4d8;letter-spacing:1px;text-transform:uppercase;">Idle computers, real science</p>
             </td>
           </tr>
           <tr>
             <td style="padding:32px 40px;">
               <h2 style="margin:0 0 16px;font-size:22px;font-weight:700;color:#ffffff;">You're on the updates list</h2>
               <p style="margin:0 0 20px;font-size:16px;line-height:1.6;color:#94a3b8;">
-                Thanks for signing up. ${BRAND_NAME} (FLKC) is under development.
-                You are signup <strong style="color:#10b981;">#${position}</strong>.
-                This list does not reserve tokens and does not put anyone ahead.
+                Thanks for signing up. ${BRAND_NAME} is an app for donating idle computer power to real science, in the style of BOINC. It is under development. There is no client to install yet.
               </p>
               <p style="margin:0 0 20px;font-size:16px;line-height:1.6;color:#94a3b8;">
-                FLKC is a fair-launch token with zero premine. It is never sold.
-                It is only earned for verified useful compute done on regular people's computers.
-                Rewards are planned from verified BOINC science credit.
-                Previous GreenWaveCoin tokens are being retired.
+                A later version may record an optional reward for verified science credit. That reward is never sold, and this note does not state an amount or a price. It is not an investment. Previous GreenWaveCoin tokens are being retired.
               </p>
-              <p style="margin:0 0 12px;font-size:14px;color:#64748b;">Address stored with this signup:</p>
-              <p style="margin:0 0 24px;font-size:13px;color:#94a3b8;font-family:monospace;background:rgba(255,255,255,0.05);padding:10px 14px;border-radius:8px;word-break:break-all;">${walletAddress}</p>
+              ${
+                walletAddress
+                  ? `<p style="margin:0 0 12px;font-size:14px;color:#64748b;">Wallet stored with this signup:</p>
+              <p style="margin:0 0 24px;font-size:13px;color:#94a3b8;font-family:monospace;background:rgba(255,255,255,0.05);padding:10px 14px;border-radius:8px;word-break:break-all;">${walletAddress}</p>`
+                  : ""
+              }
               <p style="margin:0 0 28px;font-size:15px;line-height:1.6;color:#94a3b8;">
-                There is no client to download yet. We will write again when there is something real to run.
+                We will write again when there is something real to run.
               </p>
               <table cellpadding="0" cellspacing="0">
                 <tr>

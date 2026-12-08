@@ -4,10 +4,10 @@
  */
 
 import { useState, useEffect, useCallback } from "react";
-import { resolveCoordinatorUrl } from "@shared/legacy";
+import { configuredCoordinatorUrl } from "@shared/legacy";
 
-/** VITE_COORDINATOR_URL overrides the legacy GreenWaveCoin API. */
-const COORDINATOR_URL = resolveCoordinatorUrl(import.meta.env.VITE_COORDINATOR_URL).url;
+/** Set with VITE_COORDINATOR_URL. Unset means the browser does not call a coordinator. */
+const COORDINATOR_URL = configuredCoordinatorUrl(import.meta.env.VITE_COORDINATOR_URL);
 
 // ─── Types ───────────────────────────────────────────────────────────────────
 
@@ -38,6 +38,11 @@ export function useNetworkStats(refetchInterval = 30_000) {
   const [isError, setIsError] = useState(false);
 
   const fetch_ = useCallback(async () => {
+    if (!COORDINATOR_URL) {
+      setData(null);
+      setIsError(true);
+      return;
+    }
     try {
       const res = await fetch(`${COORDINATOR_URL}/api/ai/stats`, {
         signal: AbortSignal.timeout(10_000),
@@ -83,6 +88,11 @@ export function useLeaderboard(refetchInterval = 60_000) {
   const [updatedAt, setUpdatedAt] = useState<Date | null>(null);
 
   const fetch_ = useCallback(async () => {
+    if (!COORDINATOR_URL) {
+      setData([]);
+      setIsLoading(false);
+      return;
+    }
     try {
       const res = await fetch(`${COORDINATOR_URL}/api/results/leaderboard`, {
         signal: AbortSignal.timeout(10_000),
